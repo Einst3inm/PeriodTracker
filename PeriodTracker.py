@@ -31,7 +31,7 @@ def convertDatetoJD(Date):
 
     return None #(Return the JD number)
 
-def linExtraOrInterPol(num1: int, num2: int, den1: int, den2: int, denX: int):
+def numLinExtOrInterPol(num1: int, num2: int, den1: int, den2: int, denX: int):
     """Figure out if input needs linear interpolation or extrapolation, 
     then return the unknown numerator.
     
@@ -61,7 +61,39 @@ def linExtraOrInterPol(num1: int, num2: int, den1: int, den2: int, denX: int):
     else:
         return None                     #This should never happen, but just in case
 
-    return numX                         #(interpolated or extrapolated result)
+    return numX                         #(interpolated or extrapolated numerator)
+
+def denomLinExtOrInterPol(num1: int, num2: int, numX: int, den1: int, den2: int):
+    """Figure out if input needs linear interpolation or extrapolation, 
+    then return the unknown numerator.
+    
+    Where:
+    num1 = first numerator
+    num2 = second numerator
+    numX = denX's numerator  
+    den1 = first denominator
+    den2 = second denominator
+    denX = denominator to be found
+    """
+    if num1 == num2 and num1 == numX and num2 == numX:
+        raise ValueError("The denominators cannot be equal.")
+    elif den1 == den2:
+        raise ValueError("The denominators cannot be equal.")
+
+    zz1 = (den1 - den2)    
+    zz2 = (num1 - numX)
+    zz3 = (num1 - num2)
+
+    if denX < den1 and denX > den2:     #Linear interpolation
+        numX = num1 - ((zz1*zz3)/zz2)
+    elif denX < den1 and denX < den2:   #Linear extrapolation (extrapolate to the left)
+        numX = num1 - ((zz1*zz3)/zz2)
+    elif denX > den1 and denX > den2:   #Linear extrapolation (extrapolate to the right)
+        numX = num1 + ((zz1*(-zz3))/zz2)
+    else:
+        return None                     #This should never happen, but just in case
+
+    return numX                         #(interpolated or extrapolated numerator)
 
 def estimateNextPeriodStart(stDate1, stDate2, stDate3):
     """ Run a rolling average of the last 3 period start dates
@@ -74,9 +106,9 @@ def estimateNextPeriodStart(stDate1, stDate2, stDate3):
     stJdDate2 = convertDatetoJD(stDate2)
     stJdDate3 = convertDatetoJD(stDate3)
 
-    estNxtPerSt1 = linExtraOrInterPol(stJdDate1,stJdDate2,4,5,7) #Estimate of next period start date in JD number
-    estNxtPerSt2 = linExtraOrInterPol(stJdDate1,stJdDate3,4,6,7) #Estimate of next period start date in JD number
-    estNxtPerSt3 = linExtraOrInterPol(stJdDate2,stJdDate3,5,6,7) #Estimate of next period start date in JD number
+    estNxtPerSt1 = numLinExtOrInterPol(stJdDate1,stJdDate2,4,5,7) #Estimate of next period start date in JD number
+    estNxtPerSt2 = numLinExtOrInterPol(stJdDate1,stJdDate3,4,6,7) #Estimate of next period start date in JD number
+    estNxtPerSt3 = numLinExtOrInterPol(stJdDate2,stJdDate3,5,6,7) #Estimate of next period start date in JD number
 
     #Write code the get standard deviation, average estimate of JD date and confidence score here
     avgStartDate = average([estNxtPerSt1, estNxtPerSt2, estNxtPerSt3])
