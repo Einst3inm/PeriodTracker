@@ -1,0 +1,48 @@
+Predicting next period.
+Predict fertile window. 
+Using it for pregnancy avoidance. 
+
+Cycle Length and Irregular cycles: there's no such thing as a perfect 28 day cycle [its an ideal/average]: A good range is 21 - 34 days in length. What is normal is, what is consistent for you. 
+
+Irregular cycles is when your cycle lengths change from month (21 days this month) to month (36 days next month)
+
+Tracking cycles will data from previous months
+
+There are also a bunch of symptoms to track per day. 
+
+It is important to track cycle length
+
+Feel it out each day you have something to record: ideally in the evening. 
+
+Period days: Days when youre bleeding. 
+Day 1 of bleeding: Not spotting, pure blood flow.
+Last day, when you're bleeding no more.
+
+
+Fertile window: This method isn't realiable for that.
+You need temperature, cervical mucus and more input data to properly guess it. 
+
+Guessing ovulation: 
+Go to day 1 of prev. period and count 14 days back = Guessed ovulation day
+5 days before ovulation and 1 day after = Guessed fertile window
+
+________________________
+Ranges
+
+Menstrual Cycle Length
+21 - 35 days: Adult woman 
+21 - 45 days: Adolescent 
+
+Period Length
+21 - 35 days: Adult woman 
+x =< 7 days: Adolescent [ANYTHING ABOVE 8 DAYS IS PROLONGED BLEEDING]
+    	- You might have an infection, be pregnant, be experiencing hormonal abnormalities
+	- See a doctor sis!
+
+So this means, you can experience two periods in the same month [The uterus dain't ]
+________________________
+key definitions
+
+Last Menstrual Period: First day of your most recent period/current period
+(Menstrual) Cycle Length: #days from Day1 of current period to Day1 of period before that
+Period Length: #days of bleeding
