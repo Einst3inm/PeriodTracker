@@ -22,7 +22,7 @@ authored by an entry level python coder
 from numpy import average
 from math import floor 
 
-def date2JD(year, month, day, UT):
+def date2JD(year: int, month: int, day: int, UT):
     """Convert "YYYY-MM-DD" to a Julian Date (JD) number.
     From my AeroSpace Experience, this is the easiest way I can think to turn a date into a manipulatable number.
 
@@ -175,25 +175,88 @@ def estimateNextPeriodStart(stDate1, stDate2, stDate3):
 
     return avgStartDate
 
+def stDev4JD(data):
+    """Find the Standard Deviation of sample dates.
+
+    Where:
+    data    = list of numbers (JD dates or cycle lengths)
+    N       = number of samples
+    dtMean  = data mean
+    sumDiff = sum of squared differences from the mean
+    stDv    = sample standard deviation
+    """
+
+    N       = len(data)
+    if N < 4:
+        N = N - 1
+    if N < 2:
+        raise ValueError("Need at least 2 data points for sample standard deviation.")
+
+    dtMean  = average(data)
+    sumDiff = sum((x - dtMean)**2 for x in data)
+    stDv    = (sumDiff/N)**0.5
+
+    return stDv #Standard Deviation
+
+def stDevJD2Time(stDv):
+    """Convert a JD standard deviation (in days) to days, hours, minutes, seconds.
+
+    Where:
+    stDv    = standard deviation in days (decimal)
+    days    = whole days
+    hours   = remaining hours
+    minutes = remaining minutes
+    seconds = remaining seconds
+    """
+
+    days    = floor(stDv)
+    hours   = floor((stDv - days) * 24)
+    minutes = floor((stDv - days - hours/24) * 24 * 60)
+    seconds = round((stDv - days - hours/24 - minutes/1440) * 86400)
+
+    return days, hours, minutes, seconds
+
 def main():
     '''Where all the fun happens'''
 
-#zz1    = 2026-04-19 22:40:45               #Today's date
-zz1UT   = 22 + (40/60) + (45/3600)
-zz2     = date2JD(2026, 4, 19, zz1UT)
-zz3     = jd2Date(zz2)
+#zz1    = 2026-03-14 12:00:00               #Period Start Date 1
+date1UT = 12 + (0/60) + (0/3600)            #Universal Time for PS Date 1
+date1   = date2JD(2026, 3, 14, date1UT)     #Julian Date for PS Date 1
 
-print("The Julian Date is", zz2, ".")   
-print("The UT is", zz1UT, " hours.")   
+#zz2    = 2026-04-09 22:40:45               #Date 2
+date2UT = 22 + (40/60) + (45/3600)          #Universal Time for PS Date 2
+date2   = date2JD(2026, 4, 9, date2UT)      #Julian Date for PS Date 2
 
-(zd1, zd2, zd3, zd4) = zz3
+#zz3    = 2026-05-06 12:00:00               #Date 3 
+date3UT = 12 + (0/60) + (0/3600)            #Universal Time for PS Date 3
+date3   = date2JD(2026, 5, 6, date3UT)      #Julian Date for PS Date 3
 
-print(" The reversed date is", zd1, "-", zd2, "-", zd3, "-", zd4, ".")
+estNPS1 = numLinExtOrInterPol(date1,date2,3,4,6) #Next PS date estimate in JD number
+estNPS2 = numLinExtOrInterPol(date1,date3,3,5,6) #Next PS date estimate in JD number
+estNPS3 = numLinExtOrInterPol(date2,date3,4,5,6) #Next PS date estimate in JD number
 
-zz5 = floor(zz2)
+avgPSAv = average([estNPS1, estNPS2, estNPS3])
 
-print("the JD is", zz2, "and the floor JD is", zz5)
+est1    = jd2Date(estNPS1)
+(YY1, MM1, DD1, hh1, mm1, ss1) = est1
+print(" The 1st Estimate PS date:", YY1, "-", MM1, "-", DD1, " ", hh1, ":", mm1, ":", ss1)
 
-print(UT2hhmmss(zd4))
+est2    = jd2Date(estNPS2)
+(YY2, MM2, DD2, hh2, mm2, ss2) = est2
+print(" The 2nd Estimate PS date:", YY2, "-", MM2, "-", DD2, " ", hh2, ":", mm2, ":", ss2)
+
+est3    = jd2Date(estNPS3)
+(YY3, MM3, DD3, hh3, mm3, ss3) = est3
+print(" The 3rd Estimate PS date:", YY3, "-", MM3, "-", DD3, " ", hh3, ":", mm3, ":", ss3)
+
+print(" ")
+estAvg  = jd2Date(avgPSAv)
+(YYA, MMA, DDA, hhA, mmA, ssA) = estAvg
+stDev   = stDev4JD([estNPS1, estNPS2, estNPS3])
+print("The standard deviation is:", stDev)
+sDT     = stDevJD2Time(stDev)
+print("Your next period is estimated to be on", YYA, "-", MMA, "-", DDA, " ", hhA, ":", mmA, ":", ssA)
+print("Give or take ", sDT[0], " days,", sDT[1], " hours,", sDT[2], " minutes,", sDT[3], " seconds,")
+
 if __name__ == "__main__":
     main()
