@@ -1,48 +1,58 @@
-Predicting next period.
-Predict fertile window. 
-Using it for pregnancy avoidance. 
+DEFINITIONS
+___________________________________________________ 
+Period days: 		Days when you're bleeding. 
+Day1 of bleeding: 	Not spotting, pure blood flow.
+Last day:  		When you're no longer bleeding.
+Last Menstrual Period: 	First day of your most recent period/current period
+Period Length: 		#days of bleeding
+Cycle Length(Menstrual):#days from Day1 of current period to Day1 of period before that
+Prolonged Bleeding: 	A Period Length exceeding/equal to 8 days
+Irregular cycles: 	Are when Cycle Lengths fluctuate from month to mouth (e.g. 21 to 36)
 
-Cycle Length and Irregular cycles: there's no such thing as a perfect 28 day cycle [its an ideal/average]: A good range is 21 - 34 days in length. What is normal is, what is consistent for you. 
-
-Irregular cycles is when your cycle lengths change from month (21 days this month) to month (36 days next month)
-
-Tracking cycles will data from previous months
-
-There are also a bunch of symptoms to track per day. 
-
-It is important to track cycle length
-
-Feel it out each day you have something to record: ideally in the evening. 
-
-Period days: Days when youre bleeding. 
-Day 1 of bleeding: Not spotting, pure blood flow.
-Last day, when you're bleeding no more.
-
-
-Fertile window: This method isn't realiable for that.
-You need temperature, cervical mucus and more input data to properly guess it. 
-
-Guessing ovulation: 
-Go to day 1 of prev. period and count 14 days back = Guessed ovulation day
-5 days before ovulation and 1 day after = Guessed fertile window
-
-________________________
-Ranges
-
-Menstrual Cycle Length
-21 - 35 days: Adult woman 
-21 - 45 days: Adolescent 
+RANGES 
+___________________________________________________
+Cycle Length(Menstrual):
+21 - 35 days (Adult woman) 
+21 - 45 days (Adolescent)
 
 Period Length
-21 - 35 days: Adult woman 
-x =< 7 days: Adolescent [ANYTHING ABOVE 8 DAYS IS PROLONGED BLEEDING]
-    	- You might have an infection, be pregnant, be experiencing hormonal abnormalities
-	- See a doctor sis!
+21 - 35 days (Adult woman) 
 
-So this means, you can experience two periods in the same month [The uterus dain't ]
-________________________
-key definitions
 
-Last Menstrual Period: First day of your most recent period/current period
-(Menstrual) Cycle Length: #days from Day1 of current period to Day1 of period before that
-Period Length: #days of bleeding
+WARNINGS & DISCLAIMERS
+___________________________________________________
+This code will NOT be a RELIABLE estimate your Fertile Window, 
+you will need temperature, cervical mucus, and more input data to do that.
+
+If you are experiencing Prolonged Bleeding,
+   - You might have an infection, be pregnant, be experiencing hormonal abnormalities
+   - Sis, Please see a DOCTOR!
+
+Because the Uterus does not know/care what day of the month it is, 
+it is entirely POSSIBLE and NORMAL for you have two periods in the same calendar month. 
+
+There's no such thing as a perfect 28 day cycle. 
+A 28 day cycle is an ideal--not a guarantee.
+ 
+A good Cycle Length Range is 21 - 34 days. 
+What's normal is what is consistent to you. 
+ 
+
+MISCELLANOUS 
+___________________________________________________
+Tracking cycles will be based off data from previous months.
+
+There are many other inputs (signs & symptoms) to track per day. 
+Feel out each day you have something to record: ideally in the evening. 
+
+
+GUESSING OVULATION
+___________________________________________________
+Go to day 1 of previous period and count 14 days back = Guessed ovulation day
+5 days before ovulation and 1 day after = Guessed fertile window
+
+
+CODE
+___________________________________________________
+
+https://github.com/Einst3inm/PeriodTracker.git
