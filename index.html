@@ -111,6 +111,7 @@ body.locked{overflow:hidden}
 .ht{font-size:clamp(30px,8vw,44px);line-height:1.05;font-weight:800;margin:2px 0 6px}
 .hs{font-size:16px;opacity:.93}
 .hn{font-size:14px;opacity:.85;margin-top:8px}
+.band .link{color:#fff;font-size:14px}
 .hw{margin-top:10px;background:#fff;color:#7A1734;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700}
 .fl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .fl button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.65);background:none;color:#fff;font-weight:700;font-size:14px}
@@ -296,10 +297,12 @@ body.locked{overflow:hidden}
 .faq summary::after{content:"+";margin-left:auto;font-size:22px;line-height:1;color:var(--mut)}
 .faq details[open] summary::after{content:"–"}
 .faq details p{margin:0 0 12px}
+.faq .src{font-size:14px;color:var(--mut)}
 </style>
 <footer class="wrap foot">
   <p>Your entries stay on this device, encrypted with your passphrase. The page sends nothing anywhere and loads no outside scripts, fonts or trackers.</p>
   <p>Estimates only — not birth control and not medical advice. The prediction method comes from <a href="https://github.com/Einst3inm/PeriodTracker">PeriodTracker.py</a> by Einstein Mwase.</p>
+  <p>Version 2 – Last updated 13th Dec, ’26</p>
   <p><button type="button" class="link" data-a="help">Questions? Read the FAQ</button></p>
 </footer>
 <div id="sheet" class="sheet" hidden></div>
@@ -496,27 +499,40 @@ const gLogo = () => `<div class="glogo">${logoSVG()}<span>Cycle</span></div>`;
 
 // ---------- help: questions people have asked about the app ----------
 const REPO = '<a href="https://github.com/Einst3inm/PeriodTracker">PeriodTracker.py</a>';
+const ext = (href, label) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+const SRC = {
+  nhs: ext('https://www.nhs.uk/contraception/methods-of-contraception/natural-family-planning/', 'NHS'),
+  mayo: ext('https://www.mayoclinic.org/tests-procedures/rhythm-method/about/pac-20390918', 'Mayo Clinic'),
+  cdc: ext('https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html', 'CDC'),
+  pp: ext('https://www.plannedparenthood.org/learn/birth-control/fertility-awareness', 'Planned Parenthood'),
+  msd: ext('https://www.msdmanuals.com/home/women-s-health-issues/family-planning/fertility-awareness-based-methods-of-contraception', 'MSD Manual'),
+};
 const FAQ = [
   ['How do I use it on a computer?', `<p>Open the app link, or the cycle-tracker.html file you downloaded, in your browser. Create a passphrase and save the recovery code it shows you. On the calendar, tap the first day of your last period, set how many days it lasted, and press “Log period from this day”. Add earlier periods the same way. Tap any day to log flow, symptoms or a note. The banner at the top shows your next period and its likely window, History lines up your past cycles, and How it works explains the estimate. In Settings, under Data file, keep a data file so your entries are also saved outside the browser.</p>`],
   ['How do I use it on my phone?', `<p>Open the app link in your phone’s browser. On an iPhone, tap Share, then Add to Home Screen, leave “Open as Web App” on if you see it, and tap Add. On Android, tap the ⋮ menu, then Add to home screen or Install app. Open the app from its new icon, create your passphrase and save the recovery code. Always open it from that icon, not a browser tab, so your entries stay in one place. Log periods the same way as on a computer, and every few weeks go to Settings, then Data file, and download or copy your data as a backup.</p>`],
   ['Does it need the internet, an account or anyone’s servers?', '<p>No. It runs entirely in your browser, with no account and no server, and it never sends your entries anywhere. The downloaded file works offline from the start. Opened from a link, it needs the internet once; after that it opens offline too.</p>'],
-  ['Where are my entries kept?', '<p>In this browser, on this device, encrypted with your passphrase. If you keep a data file, an encrypted copy is saved there as well. Nothing is stored online.</p>'],
+  ['Where are my entries kept?', '<p>In this browser’s own storage on this device, encrypted with your passphrase. Nothing is stored online. If you keep a data file, an encrypted copy is saved there too.</p><p>Each browser keeps its own store, so Chrome and Safari on the same phone don’t share entries, and neither do the app link and a downloaded copy. Clearing the browser’s data for this site erases them, and a private window forgets them when it closes. Safari also clears a website’s data after 7 days of using Safari without opening it, but not for an app on your home screen. On an iPhone, add the app to your home screen and open it from there.</p>'],
   ['Can anyone else see my entries?', '<p>No. They never leave your device, and without your passphrase they can’t be read, even by someone using the same browser. People you share the app with get their own separate, empty tracker.</p>'],
+  ['How does the encryption work?', '<p>When you set up the app, it makes a random secret key and uses it to encrypt your entries with AES-256, a widely used encryption standard. That key is locked twice, once with your passphrase and once with your recovery code, so either one can open it. Your passphrase is scrambled 600,000 times on the way, which makes guessing it extremely slow. Only encrypted data is ever saved, never your passphrase, code or key, and locking the app wipes the key from memory.</p><p>Does it use prime numbers? No. Primes matter in a different kind of encryption, the kind used to swap secrets over the internet, such as the secure connection that delivers this app. Your entries never travel anywhere, so they don’t need it.</p>'],
   ['I forgot my passphrase. What now?', '<p>On the lock screen, tap “Forgot it? Use your recovery code” and enter the code you saved when you set up the app. You’ll then choose a new passphrase. Lost the code as well? See the next question.</p>'],
   ['What if I forget both my passphrase and my recovery code?', '<p>Then the entries stay locked for good. Nobody can open them, not you and not the app’s maker. They’re encrypted with a key that only your passphrase or recovery code can unlock, and there’s no reset or account to recover them through. That’s what keeps them private.</p><p>To use the app again, tap “Forgot it? Use your recovery code” on the lock screen, then “Lost the code too? Start over”. This erases the locked entries on this device and lets you make a new passphrase. If you have a data file saved while you knew an older passphrase or code, open it from the start screen with that one. Otherwise, add the period start dates you remember. Three recent ones are enough for a prediction.</p><p>To avoid this, keep your recovery code in a password manager or with your important papers.</p>'],
   ['How do I back up my entries or move them to another device?', '<p>Go to Settings, then Data file. On Chrome or Edge on a computer you can keep a data file that updates every time you log something; elsewhere, download a copy or use Copy data. On the other device, choose “Open a data file” and enter the passphrase or recovery code you had when you saved it. The app reminds you if you haven’t saved a copy for 14 days, because clearing the browser’s data would erase your entries.</p>'],
   ['Do my phone and computer sync?', '<p>No. Each device keeps its own entries. Move a data file when you switch devices, or keep one device as your main one.</p>'],
   ['How is my next period predicted?', `<p>It uses the method from ${REPO}: a straight line is drawn through each pair of your last three period start dates, each line is extended to the next period, and the three results are averaged. With fewer than three periods it repeats your last cycle length, or assumes 28 days after just one. The How it works tab shows your own numbers.</p>`],
-  ['What does “give or take” mean?', '<p>It’s the window your next period will most likely start in: twice the spread of your recent cycle lengths, rounded up, and at least one day. Until you’ve logged four periods it’s a rough three days. PeriodTracker.py prints a much smaller number, the spread of its three lines, which isn’t a real margin of error.</p>'],
+  ['What does “give or take” mean?', '<p>Periods rarely come exactly on the predicted day, so the tracker allows a few days either side. The banner shows that likely range. The more your cycle lengths vary, the more days it allows. Until you’ve logged 4 periods, it allows 3 days.</p>'],
   ['What do the colours on the calendar mean?', '<p>Solid red is a logged period, a red dashed box is a predicted period, and a red dotted box means your period could start that day. Blue days are the fertile-window guess, and a blue outline is the ovulation guess. A dot under a number marks today, and a small dot in a corner means you left a note or symptoms.</p>'],
-  ['Can I rely on the fertile-window guess?', '<p>No. It’s a calendar guess: ovulation 14 days before the predicted start, and the fertile window from 5 days before it to 1 day after. Guesses like this aren’t reliable for avoiding or planning a pregnancy. You can hide them in Settings, under Predictions.</p>'],
+  ['Are there “safe days” for sex without getting pregnant?', `<p>No day is completely safe, but some days are much riskier than others. You’re most likely to get pregnant from sex in the 5 days before ovulation and on the day itself, because sperm can live inside the body for up to 5 or 6 days, while an egg lives for only 12 to 24 hours. Away from that window the chance is lower, but ovulation can move from one cycle to the next, so the window is hard to pin down from dates alone.</p><p class="src">Sources: ${SRC.msd}, ${SRC.pp}, ${SRC.mayo}</p>`, 'safe'],
+  ['How do people track “safe days”?', `<p>With fertility awareness, also called natural family planning. Every day, you record signs that show where you are in your cycle:</p><ul><li><b>Temperature</b>, taken each morning before getting out of bed. It rises slightly, by about 0.5°C (0.9°F), once ovulation has happened.</li><li><b>Cervical mucus</b>, which becomes clearer, thinner, wetter and stretchy around ovulation.</li><li><b>The calendar</b>: working out fertile days from the lengths of past cycles. One version, the Standard Days Method, is only for cycles that are always 26 to 32 days long, and treats days 8 to 19 as fertile.</li></ul><p>Using all three together, called the symptothermal method, works best. On fertile days, people either avoid vaginal sex or use condoms or another method.</p><p><b>How well it works:</b> used correctly every day, it’s 91 to 99% effective. In everyday use it’s about 76%, so roughly 1 in 4 people get pregnant within a year. With the Standard Days Method, about 13 in 100 do. It takes 2 to 3 cycles to learn, and the NHS advises learning it from a trained practitioner.</p><p><b>It’s not a good fit</b> if your cycles are irregular, you recently had a baby, you’re breastfeeding, you recently stopped hormonal birth control, your periods only recently started, you’re nearing menopause, or you have a condition that affects ovulation, such as PCOS. Illness, stress and some medicines can also shift ovulation. It doesn’t protect against STIs, so use condoms for that. If you have unprotected sex on a fertile day, ask a pharmacist or doctor about emergency contraception.</p><p class="src">Sources: ${SRC.nhs}, ${SRC.mayo}, ${SRC.cdc}, ${SRC.pp}, ${SRC.msd}</p>`, 'track'],
+  ['Can this app tell me my safe days?', `<p>No. It only knows your period dates, so its fertile-window guess works like a basic calendar method: it counts back 14 days from your predicted period for ovulation, and marks the 5 days before that and the day after as fertile. It doesn’t track temperature or cervical mucus, the signs that show when ovulation actually happens, so don’t use it to decide when sex is safe. The Mayo Clinic also warns that period-tracking apps can’t be relied on for birth control. You can hide the guesses in Settings, under Predictions.</p><p class="src">Source: ${SRC.mayo}</p>`],
   ['What do the checks in History mean?', '<p>They come from the notes in PeriodTracker: cycles usually last 21 to 35 days for adults (21 to 45 for teens), lengths that swing by more than a week count as irregular, and bleeding for 8 days or more is prolonged, so see a doctor. They’re prompts, not a diagnosis.</p>'],
-  ['My period is late. What should I do?', '<p>The banner shows how many days late it is. Stress, illness, travel and changes in routine can all delay a period. If you could be pregnant, a test can tell you; if your cycle has changed, talk to a doctor.</p>'],
+  ['My period is late. What should I do?', '<p>The banner shows how many days late it is. Stress, illness, travel and changes in routine can all delay a period. If you could be pregnant, take a pregnancy test (the next question lists the early signs). If your cycle has changed, talk to a doctor.</p>'],
+  ['What are the signs that I may be pregnant?', '<p>Common early signs include:</p><ul><li>A missed period, usually the first sign</li><li>Nausea</li><li>Certain smells making you feel sick</li><li>Tender breasts</li><li>More trips to the bathroom</li><li>Fatigue</li><li>Bloating</li><li>Mood swings, with higher highs and lower lows</li><li>A positive pregnancy test</li></ul><p>Not everyone gets all of these, and apart from the test, each one can have other causes, such as a period that’s about to start. A home pregnancy test is the way to know. Most work from the first day of a missed period. If you’re not sure when your period is due, test at least 21 days after you last had unprotected sex. If the test is negative but your period still doesn’t come, test again a few days later, and talk to a doctor if it’s still negative.</p><p>If you might be pregnant and have bleeding, or pain in your stomach or pelvis, see a doctor promptly.</p>', 'pregnant'],
   ['How do I switch between light and dark mode?', '<p>Tap the sun or moon button at the top. To follow your device’s setting instead, go to Settings, then Appearance, and choose Match device.</p>'],
   ['How do I lock it?', '<p>Tap the padlock at the top. It also locks by itself after 10 minutes in the background. Locked or not, your saved entries stay encrypted.</p>'],
   ['How do I share the app with someone?', '<p>Send them the app link, which works best on phones, or the download link for a computer. They create their own passphrase, and their entries stay on their device. Never send your data file together with your passphrase unless you want them to read your entries.</p>'],
+  ['How do I get the latest version?', '<p>If you use the app link or the icon on your home screen, updates arrive by themselves. The next time you open the app with internet, you get the newest version, and your entries stay. The version number and the date it was last updated are at the bottom of the main screen.</p><p>A downloaded file doesn’t update itself, so download it again from the same link. In Chrome or Edge, the new copy finds your entries on its own. In other browsers, save a data file in the old copy (Settings, then Data file) and open it in the new one.</p>'],
   ['Is this medical advice?', '<p>No. It’s an estimate from your own dates. If anything about your cycle worries you, talk to a doctor.</p>'],
-  ['Who made it?', `<p>It’s built on ${REPO}, an open-source project by Einstein Mwase.</p>`]
+  ['Who made it?', `<p>It’s built on ${REPO}, an open-source project by Einstein Mwase. The prediction is the maths from his Python script, rewritten in JavaScript so it runs in any browser without installing anything, and the checks come from his notes on how to track a cycle.</p>`]
 ];
 
 // ---------- the model: periods, cycles and the PeriodTracker.py prediction ----------
@@ -620,7 +636,7 @@ function renderHero(M) {
   } else if (M.late > 60) {
     h = `<p class="hl">Last logged period</p><p class="ht">${days(t - L.start)} ago</p><p class="hs">Log your most recent period on the calendar to bring predictions up to date.</p>`;
   } else if (M.late) {
-    h = `<p class="hl">Next period</p><p class="ht">${days(M.late)} late</p><p class="hs">Expected ${wmd(M.next)}. Log it on the calendar when it starts.</p><p class="hn">Stress, illness, travel and changes in routine can all delay a period. If you could be pregnant, a test can tell you; if your cycle has changed, talk to a doctor.</p>`;
+    h = `<p class="hl">Next period</p><p class="ht">${days(M.late)} late</p><p class="hs">Expected ${wmd(M.next)}. Log it on the calendar when it starts.</p><p class="hn">Stress, illness, travel and changes in routine can all delay a period. If your cycle has changed, talk to a doctor.</p><button type="button" class="link" data-a="help" data-q="pregnant">Could you be pregnant? See the signs</button>`;
   } else {
     const d = M.next - t;
     const when = d > 1 ? `in ${d} days` : d === 1 ? 'tomorrow' : d === 0 ? 'expected today' : `expected ${md(M.next)}`;
@@ -747,8 +763,8 @@ function renderHistory(M) {
 }
 function rulesHTML(M) {
   return `<div class="card"><h3>The rest of the rules</h3><ul>
-  <li><b>The window</b> is twice the spread of your recent cycle lengths, rounded up and at least one day${M.last ? `: right now ±${days(M.pm)}${M.rough ? ', a rough default until 4 periods are logged' : ''}` : ''}.</li>
-  <li><b>Ovulation</b> is guessed at 14 days before the predicted start, and the <b>fertile window</b> at 5 days before it through 1 day after. Calendar guesses like these aren’t reliable for avoiding or planning a pregnancy.</li>
+  <li><b>Give or take:</b> periods rarely come exactly on the predicted day, so the tracker allows a few days either side${M.last ? (M.rough ? ': 3 days until you’ve logged 4 periods, then more or fewer depending on how much your cycle lengths vary' : `: ${days(M.pm)} right now, based on how much your cycle lengths vary`) : '. The more your cycle lengths vary, the more days it allows'}. Dotted boxes on the calendar show when it could start early, and it only counts as late once that many days have passed.</li>
+  <li><b>Ovulation</b>, when an egg is released, usually happens about 14 days before a period starts. The tracker counts back 14 days from your predicted period and marks that day “Ovulation (guess)”. The 5 days before it and the day after are marked “Fertile (guess)”, the days you’re most likely to get pregnant. These are calendar guesses only, so don’t rely on them to avoid or plan a pregnancy.</li>
   <li><b>Day 1</b> is the first day of real flow, not spotting. Flow days less than two days apart count as one period.</li>
   <li><b>Checks:</b> typical cycles run 21–35 days for adults and 21–45 for teens. Bleeding for 8 days or more is prolonged: see a doctor.</li></ul></div>`;
 }
@@ -1065,7 +1081,7 @@ function sheetHTML() {
   const s = S.sheet;
   const head = (t, back) => `<div class="shead">${back ? `<button class="icon" type="button" data-a="sheet" data-s="settings" aria-label="Back to settings">${ICON.back}</button>` : ''}<h2 id="st">${t}</h2><button class="icon" type="button" data-a="close" aria-label="Close">${ICON.x}</button></div>`;
   const pw = (id, label, ac) => `<label for="${id}">${label}</label><input id="${id}" type="password" autocomplete="${ac}" required>`;
-  if (s === 'help') return head('Help and FAQ') + `<div class="faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary>${a}</details>`).join('')}</div>`;
+  if (s === 'help') return head('Help and FAQ') + `<div class="faq">${FAQ.map(([q, a, id]) => `<details${id ? ` id="faq-${id}"` : ''}><summary>${q}</summary>${a}</details>`).join('')}</div>`;
   if (s === 'settings') return head('Settings') + `
   <section><h3>Appearance</h3><div class="tog tog3">${[['device', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button type="button" data-a="themepref" data-v="${v}" aria-pressed="${themePref() === v}">${l}</button>`).join('')}</div></section>
   <section><h3>Privacy</h3><p class="mut">${privacyText()}</p><div class="row"><button type="button" data-a="lock">Lock now</button><button type="button" data-a="sheet" data-s="changepass">Change passphrase</button><button type="button" data-a="sheet" data-s="newcode">New recovery code</button></div></section>
@@ -1092,6 +1108,15 @@ function renderSheet() {
   el.hidden = false;
   const f = el.querySelector('input[type=password],input[type=text],button');
   if (f) f.focus();
+}
+function openHelp(q) {
+  openSheet('help');
+  const d = q && document.getElementById('faq-' + q);
+  if (!d) return;
+  d.open = true;
+  const sm = d.querySelector('summary');
+  sm.focus({ preventScroll: true });
+  d.scrollIntoView({ block: 'start' });
 }
 function openSheet(name) {
   const prev = S.sheet;
@@ -1242,7 +1267,7 @@ const ACT = {
   retryboot: () => boot(),
   theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
   themepref: (b) => { setTheme(b.dataset.v); renderSheet(); },
-  help: () => openSheet('help')
+  help: (b) => openHelp(b && b.dataset.q)
 };
 document.addEventListener('click', (ev) => {
   if (ev.target.id === 'sheet') { openSheet(null); return; }
