@@ -16,7 +16,7 @@ Cycle Length(Menstrual):
 21 - 45 days (Adolescent)
 
 Period Length
-21 - 35 days (Adult woman) 
+3 - 7 days (typical)
 
 
 WARNINGS & DISCLAIMERS
@@ -46,9 +46,38 @@ There are many other inputs (signs & symptoms) to track per day.
 Feel out each day you have something to record: ideally in the evening. 
 
 
+TYPICAL PHASES
+___________________________________________________
+1) The Period:       Shedding the lining of the uterus.
+                     Typically Day 1 to Day 4-7 (3 to 7 days).
+2) Follicular Phase: An egg matures in an ovary, getting ready to ovulate.
+                     Typically from the end of the period to around Day 14.
+                     It varies the most in length, which is why cycles differ.
+                     (Medically it starts on Day 1, so it includes the period.)
+3) Ovulation:        The ovary releases the egg into a Fallopian tube,
+                     where sperm can fertilize it for about 12-24 hours.
+                     Typically about 14 days before the next period.
+4) Luteal Phase:     The uterus builds up its lining to accept an embryo.
+                     If no egg is fertilized, hormone levels drop
+                     and the next period starts.
+                     Typically 12-14 days, from ovulation to the next period.
+
+Fertile Window:      5 days before ovulation to 1 day after, so it covers
+                     the end of the Follicular Phase, Ovulation and
+                     the first day of the Luteal Phase.
+
+How the tracker guesses them:
+   Period     = the days you log (then the predicted next period)
+   Ovulation  = 14 days before the predicted next period
+   Follicular = from the end of the period to the day before ovulation
+   Luteal     = from the day after ovulation to the day before the next period
+
+Sources: Cleveland Clinic (Follicular Phase, Luteal Phase), MSD Manual (Menstrual Cycle)
+
+
 GUESSING OVULATION
 ___________________________________________________
-Go to day 1 of previous period and count 14 days back = Guessed ovulation day
+Go to day 1 of the next (predicted) period and count 14 days back = Guessed ovulation day
 5 days before ovulation and 1 day after = Guessed fertile window
 
 

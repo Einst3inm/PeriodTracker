@@ -22,12 +22,16 @@
   --mut:#6B6266; /* secondary text and labels */
   --line:#ECE5E7; /* light borders and dividers */
   --line2:#D9CFD3; /* button and input borders */
-  --berry:#B4234A; /* logged period days, main buttons, period bars */
+  --berry:#B4234A; /* logged period days, main buttons, period bars, links */
   --onb:#FFFFFF; /* text on berry */
   --bt:#F8E1E7; /* predicted period fill */
   --band:#9E1F42; /* top banner and lock screen */
-  --blue:#1D6FB8; /* fertile and ovulation marks, links, focus ring */
+  --blue:#1D6FB8; /* fertile and ovulation marks, focus ring */
   --blt:#DCE8F6; /* fertile-window fill */
+  --php:#B4234A; /* phase bar: period */
+  --phf:#4F95D6; /* phase bar: follicular phase */
+  --pho:#1A5E9E; /* phase bar: ovulation */
+  --phl:#D9668A; /* phase bar: luteal phase */
   --rest:#CFC4C8; /* rest-of-cycle bars in History */
   --good:#2E7D4F; /* OK check icons */
   --gt:#E3F1E8; /* OK icon background */
@@ -44,12 +48,16 @@
   --mut:#B3A8AD; /* secondary text and labels */
   --line:#352D31; /* light borders and dividers */
   --line2:#4A4045; /* button and input borders */
-  --berry:#E8668A; /* logged period days, main buttons, period bars */
+  --berry:#E8668A; /* logged period days, main buttons, period bars, links */
   --onb:#1A0E12; /* text on berry */
   --bt:#4A2230; /* predicted period fill */
   --band:#6E1732; /* top banner and lock screen */
-  --blue:#5B95DA; /* fertile and ovulation marks, links, focus ring */
+  --blue:#5B95DA; /* fertile and ovulation marks, focus ring */
   --blt:#1E3550; /* fertile-window fill */
+  --php:#E8668A; /* phase bar: period */
+  --phf:#3068A8; /* phase bar: follicular phase */
+  --pho:#649CDF; /* phase bar: ovulation */
+  --phl:#AD456A; /* phase bar: luteal phase */
   --rest:#5A4F54; /* rest-of-cycle bars in History */
   --good:#6CC08E; /* OK check icons */
   --gt:#1E3527; /* OK icon background */
@@ -91,7 +99,8 @@ input[type=password],input[type=text],textarea{width:100%;font-size:16px;padding
 .check input{width:22px;height:22px;flex:none}
 .primary{min-height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--berry);color:var(--onb);font-weight:800;font-size:15px}
 .secondary{min-height:48px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line2);background:var(--card);font-weight:700;font-size:15px}
-.link{background:none;border:0;padding:0;min-height:44px;color:var(--blue);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+a,a:visited{color:var(--berry);text-underline-offset:3px}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--berry);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .danger{color:var(--berry)!important}
 body.locked{overflow:hidden}
 </style>
@@ -209,10 +218,32 @@ body.locked{overflow:hidden}
     .tile b{display:block;font-size:20px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}
     .tile small{font-size:13px;font-weight:600;color:var(--mut)}
     .more{margin:4px 0 8px}
+    #phase{scroll-margin-top:80px}
+    #phase:focus{outline:none}
+    .phh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+    .phh h3{font-size:17px;font-weight:800}
+    .phh span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+    .phnow{font-size:15px;margin-top:8px}
+    .pbar{position:relative;height:14px;margin:36px 0 14px}
+    .ps{position:absolute;top:0;height:14px;border-radius:2px}
+    .ps:first-child{border-radius:4px 2px 2px 4px}
+    .ps.last{border-radius:2px 4px 4px 2px}
+    .ps.p,.sw.p{background:var(--php)}.ps.f,.sw.f{background:var(--phf)}.ps.o,.sw.o{background:var(--pho)}.ps.l,.sw.l{background:var(--phl)}
+    .ptk{position:absolute;top:-8px;height:24px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+    .ptl{position:absolute;top:-30px;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
+    .pfw{position:absolute;top:20px;height:4px;border-radius:2px;background:var(--blue)}
+    .plist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+    .plist li{display:flex;align-items:center;gap:10px;font-size:14px}
+    .plist .sw{width:14px;height:14px;border-radius:4px;flex:none}
+    .plist .sw.fw{height:4px;border-radius:2px;background:var(--blue)}
+    .plist .pd{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+    .plist li.cur .pn{font-weight:800}
+    .plist .nowt{font-size:12px;font-weight:700;color:var(--bg);background:var(--ink);border-radius:999px;padding:1px 8px}
     </style>
     <div class="card" id="day"></div>
     <div class="tiles" id="stats"></div>
     <div class="more" id="more"></div>
+    <div class="card" id="phase" tabindex="-1" hidden></div>
   </section>
 
   <style>
@@ -300,9 +331,9 @@ body.locked{overflow:hidden}
 .faq .src{font-size:14px;color:var(--mut)}
 </style>
 <footer class="wrap foot">
-  <p>Your entries stay on this device, encrypted with your passphrase. The page sends nothing anywhere and loads no outside scripts, fonts or trackers.</p>
-  <p>Estimates only — not birth control and not medical advice. The prediction method comes from <a href="https://github.com/Einst3inm/PeriodTracker">PeriodTracker.py</a> by Einstein Mwase.</p>
-  <p>Version 2 – Last updated 13th Dec, ’26</p>
+  <p>This site was designed to be free, private, and useful. Your dates, symptoms, and notes are encrypted with your passphrase, and stay on this device. This site loads no outside scripts, fonts, or trackers. Even if you accidentally send someone your exported data, they cannot see it without your passphrase or recovery code. <strong>PLEASE DO NOT SHARE YOUR PASSPHRASE OR RECOVERY CODE!</strong></p>
+  <p>This site is for educational purposes only, not medical advice or birth control. This site runs on predictions that were originally coded in <a href="https://github.com/Einst3inm/PeriodTracker">Python</a> by a concerned brother and a loving boyfriend.</p>
+  <p>Version 3 (Last updated 21st December, 2026)</p>
   <p><button type="button" class="link" data-a="help">Questions? Read the FAQ</button></p>
 </footer>
 <div id="sheet" class="sheet" hidden></div>
@@ -505,11 +536,15 @@ const SRC = {
   mayo: ext('https://www.mayoclinic.org/tests-procedures/rhythm-method/about/pac-20390918', 'Mayo Clinic'),
   cdc: ext('https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html', 'CDC'),
   pp: ext('https://www.plannedparenthood.org/learn/birth-control/fertility-awareness', 'Planned Parenthood'),
+  ccf: ext('https://my.clevelandclinic.org/health/body/23953-follicular-phase', 'Cleveland Clinic: follicular phase'),
+  ccl: ext('https://my.clevelandclinic.org/health/body/24417-luteal-phase', 'Cleveland Clinic: luteal phase'),
+  msdc: ext('https://www.msdmanuals.com/home/women-s-health-issues/biology-of-the-female-reproductive-system/menstrual-cycle', 'MSD Manual: menstrual cycle'),
   msd: ext('https://www.msdmanuals.com/home/women-s-health-issues/family-planning/fertility-awareness-based-methods-of-contraception', 'MSD Manual'),
 };
 const FAQ = [
-  ['How do I use it on a computer?', `<p>Open the app link, or the cycle-tracker.html file you downloaded, in your browser. Create a passphrase and save the recovery code it shows you. On the calendar, tap the first day of your last period, set how many days it lasted, and press “Log period from this day”. Add earlier periods the same way. Tap any day to log flow, symptoms or a note. The banner at the top shows your next period and its likely window, History lines up your past cycles, and How it works explains the estimate. In Settings, under Data file, keep a data file so your entries are also saved outside the browser.</p>`],
-  ['How do I use it on my phone?', `<p>Open the app link in your phone’s browser. On an iPhone, tap Share, then Add to Home Screen, leave “Open as Web App” on if you see it, and tap Add. On Android, tap the ⋮ menu, then Add to home screen or Install app. Open the app from its new icon, create your passphrase and save the recovery code. Always open it from that icon, not a browser tab, so your entries stay in one place. Log periods the same way as on a computer, and every few weeks go to Settings, then Data file, and download or copy your data as a backup.</p>`],
+  ['How do I use it on a computer?', `<p>Open the app link, or the cycle-tracker.html file you downloaded, in your browser. Create a passphrase and save the recovery code it shows you. On the calendar, tap the first day of your last period, set how many days it lasted, and press “Log period from this day”. Add earlier periods the same way. Tap any day to log flow, symptoms or a note. The banner at the top shows your next period and its likely window, History lines up your past cycles, and How it works explains the estimate. In Settings, under Data file, keep a data file so your entries are also saved outside the browser.</p><p>When you use the app link in Chrome or Edge, you can also install it as an app: tap Install app in Settings, or use the install icon in the address bar.</p>`],
+  ['How do I use it on my phone?', `<p>Install it on your home screen, so it works like an app: it gets its own icon, opens full screen and works offline.</p><p><b>iPhone or iPad:</b> open the app link in Safari. Tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.</p><p><b>Android:</b> open the app link in Chrome and tap Install app when it’s offered, in the banner at the top or in Settings. Or tap ⋮, then Add to home screen, then Install.</p><p>Open it from the new icon, create your passphrase and save the recovery code. Always open it from the icon. On an iPhone the installed app keeps its own storage, separate from Safari, so if you already logged entries in Safari, save a data file there first (Settings, then Data file) and open it in the installed app. Every few weeks, save a data file as a backup.</p>`, 'phone'],
+  ['Can I put a widget on my home screen?', '<p>Not at the moment. Home-screen widgets need an app from the App Store or Google Play, and a widget would show your cycle on your home screen without asking for your passphrase. The closest option is to install the tracker on your home screen: it gets its own icon, opens full screen and works offline (see “How do I use it on my phone?”).</p>'],
   ['Does it need the internet, an account or anyone’s servers?', '<p>No. It runs entirely in your browser, with no account and no server, and it never sends your entries anywhere. The downloaded file works offline from the start. Opened from a link, it needs the internet once; after that it opens offline too.</p>'],
   ['Where are my entries kept?', '<p>In this browser’s own storage on this device, encrypted with your passphrase. Nothing is stored online. If you keep a data file, an encrypted copy is saved there too.</p><p>Each browser keeps its own store, so Chrome and Safari on the same phone don’t share entries, and neither do the app link and a downloaded copy. Clearing the browser’s data for this site erases them, and a private window forgets them when it closes. Safari also clears a website’s data after 7 days of using Safari without opening it, but not for an app on your home screen. On an iPhone, add the app to your home screen and open it from there.</p>'],
   ['Can anyone else see my entries?', '<p>No. They never leave your device, and without your passphrase they can’t be read, even by someone using the same browser. People you share the app with get their own separate, empty tracker.</p>'],
@@ -520,7 +555,8 @@ const FAQ = [
   ['Do my phone and computer sync?', '<p>No. Each device keeps its own entries. Move a data file when you switch devices, or keep one device as your main one.</p>'],
   ['How is my next period predicted?', `<p>It uses the method from ${REPO}: a straight line is drawn through each pair of your last three period start dates, each line is extended to the next period, and the three results are averaged. With fewer than three periods it repeats your last cycle length, or assumes 28 days after just one. The How it works tab shows your own numbers.</p>`],
   ['What does “give or take” mean?', '<p>Periods rarely come exactly on the predicted day, so the tracker allows a few days either side. The banner shows that likely range. The more your cycle lengths vary, the more days it allows. Until you’ve logged 4 periods, it allows 3 days.</p>'],
-  ['What do the colours on the calendar mean?', '<p>Solid red is a logged period, a red dashed box is a predicted period, and a red dotted box means your period could start that day. Blue days are the fertile-window guess, and a blue outline is the ovulation guess. A dot under a number marks today, and a small dot in a corner means you left a note or symptoms.</p>'],
+  ['What do the colours on the calendar mean?', '<p>Solid red is a logged period, a red dashed box is a predicted period, and a red dotted box means your period could start that day. Blue days are the fertile-window guess, and a blue outline is the ovulation guess. A dot under a number marks today, and a small dot in a corner means you left a note or symptoms. Below the calendar, “Your cycle’s phases” shows this cycle’s phase guesses in their own colours, each named with its dates.</p>'],
+  ['What are the phases of my cycle?', `<p>A cycle runs from the first day of one period to the day before the next. The tracker splits it into four phases:</p><ul><li><b>Period:</b> the lining of the uterus sheds. It usually lasts 3 to 7 days, starting on day 1.</li><li><b>Follicular phase:</b> an egg matures in one of the ovaries, getting ready to be released. It runs from the end of the period to ovulation, often around day 14. It varies the most in length, which is why cycles differ.</li><li><b>Ovulation:</b> an ovary releases the egg into a fallopian tube, where sperm can fertilize it for about 12 to 24 hours. It usually happens about 14 days before the next period.</li><li><b>Luteal phase:</b> the uterus builds up its lining, ready to accept an embryo. If no egg is fertilized, hormone levels drop and the next period starts, usually 12 to 14 days after ovulation.</li></ul><p><b>Where the fertile window fits:</b> it’s the 5 days before ovulation and the day after, so it overlaps the end of the follicular phase, ovulation and the first day of the luteal phase.</p><p>“Your cycle’s phases”, below the calendar, shows the tracker’s guess for each phase in your current cycle. Medically, the follicular phase starts on day 1, so it includes the period; the tracker shows the period on its own to keep it simple. These are calendar guesses, so your real timing can differ.</p><p class="src">Sources: ${SRC.ccf}, ${SRC.ccl}, ${SRC.msdc}</p>`, 'phases'],
   ['Are there “safe days” for sex without getting pregnant?', `<p>No day is completely safe, but some days are much riskier than others. You’re most likely to get pregnant from sex in the 5 days before ovulation and on the day itself, because sperm can live inside the body for up to 5 or 6 days, while an egg lives for only 12 to 24 hours. Away from that window the chance is lower, but ovulation can move from one cycle to the next, so the window is hard to pin down from dates alone.</p><p class="src">Sources: ${SRC.msd}, ${SRC.pp}, ${SRC.mayo}</p>`, 'safe'],
   ['How do people track “safe days”?', `<p>With fertility awareness, also called natural family planning. Every day, you record signs that show where you are in your cycle:</p><ul><li><b>Temperature</b>, taken each morning before getting out of bed. It rises slightly, by about 0.5°C (0.9°F), once ovulation has happened.</li><li><b>Cervical mucus</b>, which becomes clearer, thinner, wetter and stretchy around ovulation.</li><li><b>The calendar</b>: working out fertile days from the lengths of past cycles. One version, the Standard Days Method, is only for cycles that are always 26 to 32 days long, and treats days 8 to 19 as fertile.</li></ul><p>Using all three together, called the symptothermal method, works best. On fertile days, people either avoid vaginal sex or use condoms or another method.</p><p><b>How well it works:</b> used correctly every day, it’s 91 to 99% effective. In everyday use it’s about 76%, so roughly 1 in 4 people get pregnant within a year. With the Standard Days Method, about 13 in 100 do. It takes 2 to 3 cycles to learn, and the NHS advises learning it from a trained practitioner.</p><p><b>It’s not a good fit</b> if your cycles are irregular, you recently had a baby, you’re breastfeeding, you recently stopped hormonal birth control, your periods only recently started, you’re nearing menopause, or you have a condition that affects ovulation, such as PCOS. Illness, stress and some medicines can also shift ovulation. It doesn’t protect against STIs, so use condoms for that. If you have unprotected sex on a fertile day, ask a pharmacist or doctor about emergency contraception.</p><p class="src">Sources: ${SRC.nhs}, ${SRC.mayo}, ${SRC.cdc}, ${SRC.pp}, ${SRC.msd}</p>`, 'track'],
   ['Can this app tell me my safe days?', `<p>No. It only knows your period dates, so its fertile-window guess works like a basic calendar method: it counts back 14 days from your predicted period for ovulation, and marks the 5 days before that and the day after as fertile. It doesn’t track temperature or cervical mucus, the signs that show when ovulation actually happens, so don’t use it to decide when sex is safe. The Mayo Clinic also warns that period-tracking apps can’t be relied on for birth control. You can hide the guesses in Settings, under Predictions.</p><p class="src">Source: ${SRC.mayo}</p>`],
@@ -601,6 +637,98 @@ function cycleDayOf(n, M) {
   return s == null ? null : { d: n - s + 1, p };
 }
 
+// ---------- cycle phases (calendar guesses) ----------
+const PH = { p: 'Period', f: 'Follicular phase', o: 'Ovulation', l: 'Luteal phase' };
+const PHNOW = {
+  p: 'The lining of your uterus is shedding.',
+  f: 'An egg is maturing in one of your ovaries, getting ready to be released.',
+  o: 'An ovary releases an egg into a fallopian tube, where it can be fertilized for about 12 to 24 hours.',
+  l: 'Your uterus is building up its lining in case an egg is fertilized. If none is, your next period starts.',
+};
+// The current cycle, from the last period's first day to the day before the predicted next one.
+// Ovulation is guessed 14 days before the next period; follicular runs from the period's end up to it, luteal from it to the next period.
+function cyclePhases(M) {
+  const L = M.last;
+  if (!S.set.fertile || !L || M.late || M.next == null) return null;
+  const s = L.start, N = M.next, o = N - 14;
+  const pEnd = Math.min(N - 1, M.active ? Math.max(L.end, s + M.plen - 1) : L.end);
+  const segs = [];
+  const add = (k, a, b) => { if (b >= a) segs.push({ k, a, b }); };
+  add('p', s, pEnd);
+  add('f', pEnd + 1, o - 1);
+  if (o > pEnd) add('o', o, o);
+  add('l', Math.max(o + 1, pEnd + 1), N - 1);
+  return { s, N, o, len: N - s, segs, fert: [Math.max(o - 5, pEnd + 1), Math.min(o + 1, N - 1)] };
+}
+// The phase guess for any day: past cycles use their real next start, future ones the predicted cycle length.
+function phaseAt(n, M) {
+  if (!S.set.fertile || !M.last) return null;
+  const st = M.starts;
+  let i = -1;
+  for (let k = 0; k < st.length; k++) if (st[k] <= n) i = k;
+  if (i < 0) return null;
+  let s2, pEnd;
+  if (i < st.length - 1) { s2 = st[i + 1]; pEnd = M.P[i].end; }
+  else {
+    if (M.late || M.next == null) return null;
+    if (n >= M.next) {
+      const k = Math.floor((n - M.next) / M.cyc);
+      if (k > 2) return null;
+      const s = M.next + k * M.cyc; s2 = s + M.cyc; pEnd = s + M.plen - 1;
+    } else { s2 = M.next; pEnd = M.active ? Math.max(M.last.end, st[i] + M.plen - 1) : M.last.end; }
+  }
+  if (n <= pEnd) return 'p';
+  const o = s2 - 14;
+  return n < o ? 'f' : n === o ? 'o' : 'l';
+}
+function renderPhase(M) {
+  const el = $('#phase'), C = cyclePhases(M);
+  if (!C) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  const t = M.t, pct = (d) => (d - C.s) / C.len * 100;
+  const cur = t >= C.N ? 'due' : (C.segs.find((g) => t >= g.a && t <= g.b) || { k: null }).k;
+  const day = t - C.s + 1;
+  const when = (a, b) => (a === b ? md(a) : rng(a, b));
+  const nowTxt = cur === 'due' ? '<b>Period due:</b> it could start any day now.' : cur ? `<b>${PH[cur]}${cur === 'p' ? '' : ' (guess)'}:</b> ${PHNOW[cur]}` : '';
+  const last = C.segs.length - 1;
+  const span = (a, b) => `left:calc(${pct(a).toFixed(3)}% + 1px);width:calc(${(pct(b + 1) - pct(a)).toFixed(3)}% - 2px)`;
+  const bar = C.segs.map((g, i) => `<span class="ps ${g.k}${i === last ? ' last' : ''}" style="${span(g.a, g.b)}" title="${PH[g.k]}: ${when(g.a, g.b)}"></span>`).join('');
+  const x = pct(Math.min(t, C.N - 1)) + 50 / C.len;
+  const tick = `<i class="ptk" style="left:${x.toFixed(3)}%"></i><span class="ptl" style="left:${Math.min(92, Math.max(8, x)).toFixed(3)}%">Today</span>`;
+  const hasF = C.fert[1] >= C.fert[0];
+  const fw = hasF ? `<i class="pfw" style="${span(C.fert[0], C.fert[1])}"></i>` : '';
+  const rows = C.segs.map((g) => `<li${cur === g.k ? ' class="cur"' : ''}><b class="sw ${g.k}"></b><span class="pn">${PH[g.k]}</span>${cur === g.k ? '<span class="nowt">Now</span>' : ''}<span class="pd">${when(g.a, g.b)}</span></li>`).join('')
+    + (hasF ? `<li><b class="sw fw"></b><span class="pn">Fertile (guess)</span><span class="pd">${when(C.fert[0], C.fert[1])}</span></li>` : '');
+  const desc = 'This cycle: ' + C.segs.map((g) => `${PH[g.k]} ${when(g.a, g.b)}`).join(', ') + (hasF ? `. Fertile window ${when(C.fert[0], C.fert[1])}` : '') + `. Today is cycle day ${day}.`;
+  el.innerHTML = `<div class="phh"><h3>Your cycle’s phases</h3><span>Day ${day} of about ${C.len}</span></div>
+  <p class="phnow">${nowTxt}</p>
+  <div class="pbar" role="img" aria-label="${esc(desc)}">${bar}${fw}${tick}</div>
+  <ul class="plist">${rows}</ul>
+  <p class="mut small" style="margin-top:12px">These are calendar guesses, and your body can run earlier or later. <button type="button" class="link" data-a="help" data-q="phases">What happens in each phase?</button></p>`;
+}
+
+// ---------- installing as an app ----------
+const APP_URL = 'https://einst3inm.github.io/PeriodTracker/';
+const INSTALL_KEY = 'cycle-tracker.installHint';
+const onWeb = () => /^https?:$/.test(location.protocol) && !embedded;
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installSec() {
+  let p, btn = '';
+  if (!onWeb()) p = `This downloaded copy can’t be installed. For an app icon on your phone or computer, open ${ext(APP_URL, 'the app link')} instead.`;
+  else if (isStandalone()) p = 'You’re using the installed app. Open it from its icon each time, so your entries stay in one place.';
+  else if (S.installEvt) { p = 'Give the tracker its own icon and window. It opens full screen, works offline and keeps your entries on this device.'; btn = '<div class="row"><button type="button" class="primary" data-a="install">Install app</button></div>'; }
+  else if (isIOS()) p = 'In Safari, tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add. The installed app keeps its own storage, so save a data file here first and open it there.';
+  else p = 'Use your browser’s menu and look for Add to home screen or Install app.';
+  return `<section><h3>Install as an app</h3><p class="mut">${p}</p>${btn}</section>`;
+}
+function installHint() {
+  if (!onWeb() || isStandalone() || S.noInstallHint) return '';
+  try { if (localStorage.getItem(INSTALL_KEY) === 'no') return ''; } catch (e) { /* storage blocked: still offer it */ }
+  if (!S.installEvt && !isIOS()) return '';
+  return `Install the tracker as an app: it gets its own icon, opens full screen and works offline. ${S.installEvt ? '<button type="button" class="link" data-a="install">Install app</button>' : '<button type="button" class="link" data-a="help" data-q="phone">How to add it</button>'} · <button type="button" class="link" data-a="hideinstall">Not now</button>`;
+}
+
 // ---------- rendering ----------
 function ringSVG(M) {
   const L = M.last, cx = 60, cy = 60, r = 46;
@@ -641,6 +769,9 @@ function renderHero(M) {
     const d = M.next - t;
     const when = d > 1 ? `in ${d} days` : d === 1 ? 'tomorrow' : d === 0 ? 'expected today' : `expected ${md(M.next)}`;
     h = `<p class="hl">Next period</p><p class="ht">${d < 0 ? 'Due now' : wmd(M.next)}</p><p class="hs">${when} · likely ${rng(M.next - M.pm, M.next + M.pm)}</p>${M.rough ? '<p class="hn">Rough window until 4 periods are logged.</p>' : ''}`;
+    const C = cyclePhases(M), k = C && t < C.N ? (C.segs.find((g) => t >= g.a && t <= g.b) || {}).k : null;
+    const now = { f: 'You’re in your follicular phase (guess).', o: 'Today is your ovulation guess.', l: 'You’re in your luteal phase (guess).' }[k];
+    if (now) h += `<p class="hn">${now}</p><button type="button" class="link" data-a="tophase">See your phases</button>`;
   }
   $('#hero').innerHTML = ringSVG(M) + `<div class="htx">${h}</div>`;
 }
@@ -650,6 +781,7 @@ function renderBanner() {
   if (store.mode === 'memory') b.push('This browser view can’t store anything, so keep a copy of your data before you close the page. ' + keep);
   else if (S.fh && S.filePaused) b.push(`Saving to your data file, ${esc(S.fh.name)}, is paused. <button type="button" class="link" data-a="resumefile">Allow saving</button>`);
   else if (!S.fh && Object.keys(S.days).length && (!S.set.fileAt || Date.now() - S.set.fileAt > 14 * DAY)) b.push('Your entries live in this browser only. Keep a copy now and then, so clearing the browser can’t erase them. ' + keep);
+  const ih = installHint(); if (ih) b.push(ih);
   if (S.readonly) b.push(`${S.bad ? 'Some saved data couldn’t be opened' : 'Couldn’t confirm your latest saved data'}, so editing is paused to protect it. <button type="button" class="link" data-a="reload">Try again</button>`);
   $('#banner').innerHTML = b.map((x) => `<p>${x}</p>`).join('');
 }
@@ -683,7 +815,9 @@ function renderDay(M) {
   if (inP) tags.push(`Period day ${n - inP.start + 1}${inP.end < M.t - 1 ? ' of ' + inP.len : ''}`);
   else if (M.pred.has(n)) tags.push('Predicted period');
   else if (M.could.has(n)) tags.push('Period could start (' + rng(M.next - M.pm, M.next + M.pm) + ')');
-  if (M.ov.has(n)) tags.push('Ovulation (guess)'); else if (M.fert.has(n)) tags.push('Fertile window (guess)');
+  const ph = inP || M.pred.has(n) ? null : phaseAt(n, M);
+  if (ph === 'f' || ph === 'l') tags.push(PH[ph] + ' (guess)');
+  if (M.ov.has(n) || ph === 'o') tags.push('Ovulation (guess)'); else if (M.fert.has(n)) tags.push('Fertile window (guess)');
   let h = `<div class="dh"><h2>${longD(n)}${n === M.t ? ' · Today' : ''}</h2><p class="mut">${cyc ? 'Cycle day ' + cyc.d + (cyc.p ? ' (predicted)' : '') : 'Before your first logged period'}${tags.length ? ' · ' + tags.join(' · ') : ''}</p></div>`;
   S.dayFor = n;
   if (fut) { $('#day').innerHTML = h + '<p class="mut" style="margin-top:10px">This day hasn’t happened yet, so there’s nothing to log.</p>'; return; }
@@ -762,7 +896,7 @@ function renderHistory(M) {
   <div class="card"><h3>All periods</h3><div class="tw"><table><thead><tr><th scope="col">Started</th><th scope="col">Days</th><th scope="col">Cycle</th><th scope="col"><span class="sr">Edit</span></th></tr></thead><tbody>${prow}</tbody></table></div></div>`;
 }
 function rulesHTML(M) {
-  return `<div class="card"><h3>The rest of the rules</h3><ul>
+  return `<div class="card"><h3>The four phases</h3><ul><li><b>Period:</b> the lining of the uterus sheds, usually for 3 to 7 days. The tracker uses the days you log, then predicts the next period.</li><li><b>Follicular phase:</b> an egg matures in an ovary. The tracker counts it from the day after your period ends to the day before ovulation. It varies the most in length, which is why cycles differ.</li><li><b>Ovulation:</b> an ovary releases the egg into a fallopian tube. The tracker guesses it as 14 days before your predicted period, because the next phase usually lasts about that long.</li><li><b>Luteal phase:</b> the uterus builds up its lining in case an egg is fertilized. It runs from the day after ovulation to the day before your next period, usually 12 to 14 days.</li></ul><p style="margin-top:10px"><b>Where the fertile window fits:</b> it’s the 5 days before ovulation and the day after, so it covers the end of the follicular phase, ovulation and the first day of the luteal phase.</p><p class="mut" style="margin-top:10px">Medically, the follicular phase starts on day 1, so it includes your period. The tracker shows the period on its own to keep things simple. Real ovulation can come earlier or later than the guess.</p></div><div class="card"><h3>The rest of the rules</h3><ul>
   <li><b>Give or take:</b> periods rarely come exactly on the predicted day, so the tracker allows a few days either side${M.last ? (M.rough ? ': 3 days until you’ve logged 4 periods, then more or fewer depending on how much your cycle lengths vary' : `: ${days(M.pm)} right now, based on how much your cycle lengths vary`) : '. The more your cycle lengths vary, the more days it allows'}. Dotted boxes on the calendar show when it could start early, and it only counts as late once that many days have passed.</li>
   <li><b>Ovulation</b>, when an egg is released, usually happens about 14 days before a period starts. The tracker counts back 14 days from your predicted period and marks that day “Ovulation (guess)”. The 5 days before it and the day after are marked “Fertile (guess)”, the days you’re most likely to get pregnant. These are calendar guesses only, so don’t rely on them to avoid or plan a pregnancy.</li>
   <li><b>Day 1</b> is the first day of real flow, not spotting. Flow days less than two days apart count as one period.</li>
@@ -835,6 +969,7 @@ function render() {
     const typing = document.activeElement && document.activeElement.id === 'note' && S.dayFor === S.sel;
     if (!typing) renderDay(M);
     renderStats(M);
+    renderPhase(M);
   } else if (S.view === 'hist') renderHistory(M);
   else renderHow(M);
 }
@@ -1045,7 +1180,7 @@ async function lock() {
   if (S.raw) S.raw.fill(0);
   S.raw = null; S.dek = null; S.days = {}; S.set = { fertile: true, teen: false, fileAt: null }; S.M = null; S.pending = null; S.readonly = false;
   S.sheet = null; renderSheet();
-  for (const id of ['#hero', '#grid', '#day', '#stats', '#more', '#v-hist', '#v-how', '#banner']) $(id).innerHTML = '';
+  for (const id of ['#hero', '#grid', '#day', '#stats', '#more', '#phase', '#v-hist', '#v-how', '#banner']) $(id).innerHTML = ''; $('#phase').hidden = true;
   $('#lockBtn').hidden = true; $('#setBtn').hidden = true; setSave('');
   S.useCode = false;
   gUnlock();
@@ -1084,8 +1219,9 @@ function sheetHTML() {
   if (s === 'help') return head('Help and FAQ') + `<div class="faq">${FAQ.map(([q, a, id]) => `<details${id ? ` id="faq-${id}"` : ''}><summary>${q}</summary>${a}</details>`).join('')}</div>`;
   if (s === 'settings') return head('Settings') + `
   <section><h3>Appearance</h3><div class="tog tog3">${[['device', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button type="button" data-a="themepref" data-v="${v}" aria-pressed="${themePref() === v}">${l}</button>`).join('')}</div></section>
+  ${installSec()}
   <section><h3>Privacy</h3><p class="mut">${privacyText()}</p><div class="row"><button type="button" data-a="lock">Lock now</button><button type="button" data-a="sheet" data-s="changepass">Change passphrase</button><button type="button" data-a="sheet" data-s="newcode">New recovery code</button></div></section>
-  <section><h3>Predictions</h3><label class="check"><input type="checkbox" id="optF"${S.set.fertile ? ' checked' : ''}> Show fertile-window and ovulation guesses</label>
+  <section><h3>Predictions</h3><label class="check"><input type="checkbox" id="optF"${S.set.fertile ? ' checked' : ''}> Show phase, ovulation and fertile-window guesses</label>
   <p class="lab" style="margin:8px 0">Typical cycle range for the checks</p><div class="tog"><button type="button" data-a="teen" data-v="0" aria-pressed="${!S.set.teen}">Adult: 21–35 days</button><button type="button" data-a="teen" data-v="1" aria-pressed="${S.set.teen}">Teen: 21–45 days</button></div></section>
   ${fileSec()}
   <section><h3>Delete</h3><p class="mut">Erase every entry, setting and your passphrase ${where()}.</p><div class="row"><button type="button" class="danger" data-a="sheet" data-s="delete">Delete all my data</button></div></section>
@@ -1218,7 +1354,7 @@ async function doDelete() {
   if (S.raw) S.raw.fill(0);
   S.raw = null; S.dek = null; S.vault = null; S.days = {}; S.set = { fertile: true, teen: false, fileAt: null }; S.dirty.clear(); S.M = null; S.sheet = null; renderSheet();
   S.fh = null; S.filePaused = false; kvDel('file');
-  for (const id of ['#hero', '#grid', '#day', '#stats', '#more', '#v-hist', '#v-how', '#banner']) $(id).innerHTML = '';
+  for (const id of ['#hero', '#grid', '#day', '#stats', '#more', '#phase', '#v-hist', '#v-how', '#banner']) $(id).innerHTML = ''; $('#phase').hidden = true;
   $('#lockBtn').hidden = true; $('#setBtn').hidden = true; setSave('');
   gSetup();
 }
@@ -1267,7 +1403,10 @@ const ACT = {
   retryboot: () => boot(),
   theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
   themepref: (b) => { setTheme(b.dataset.v); renderSheet(); },
-  help: (b) => openHelp(b && b.dataset.q)
+  help: (b) => openHelp(b && b.dataset.q),
+  tophase: () => { if (S.view !== 'cal') { S.view = 'cal'; render(); } const el = $('#phase'); if (!el.hidden) { el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); } },
+  install: async () => { const ev = S.installEvt; if (!ev) return; S.installEvt = null; try { ev.prompt(); await ev.userChoice; } catch (e) { /* the browser declined */ } if (S.dek) renderBanner(); if (S.sheet === 'settings') renderSheet(); },
+  hideinstall: () => { try { localStorage.setItem(INSTALL_KEY, 'no'); } catch (e) { S.noInstallHint = true; } renderBanner(); }
 };
 document.addEventListener('click', (ev) => {
   if (ev.target.id === 'sheet') { openSheet(null); return; }
@@ -1300,6 +1439,8 @@ document.addEventListener('visibilitychange', () => {
   if (S.hiddenAt && Date.now() - S.hiddenAt > 10 * 60 * 1000) { lock(); return; }
   render();
 });
+window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); S.installEvt = ev; if (S.dek) renderBanner(); if (S.sheet === 'settings') renderSheet(); });
+window.addEventListener('appinstalled', () => { S.installEvt = null; try { localStorage.setItem(INSTALL_KEY, 'no'); } catch (e) { S.noInstallHint = true; } if (S.dek) renderBanner(); if (S.sheet === 'settings') renderSheet(); });
 window.addEventListener('storage', (ev) => {
   if (!S.dek || !ev.key || !ev.key.startsWith(LS)) return;
   if (ev.key === LS + 'vault') { if (!ev.newValue) { lock().then(boot); return; } try { S.vault = JSON.parse(ev.newValue); } catch (e) { /* keep the one in memory */ } return; }
