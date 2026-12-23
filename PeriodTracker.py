@@ -22,6 +22,11 @@ authored by an entry level python coder
 from numpy import average
 from math import floor 
 
+def sign(x):
+    """Return 1, 0 or -1 for the sign of x (used by date2JD)."""
+    return (x > 0) - (x < 0)
+
+
 def date2JD(year: int, month: int, day: int, UT):
     """Convert "YYYY-MM-DD" to a Julian Date (JD) number.
     From my AeroSpace Experience, this is the easiest way I can think to turn a date into a manipulatable number.
@@ -31,12 +36,15 @@ def date2JD(year: int, month: int, day: int, UT):
     month   = Month
     day     = Day
     UT      = Universal Time, Hour decimal
+
+    Valid for dates from 1801 to 2099, the range USNO gives for this formula.
     """
 
     J_0 = (367 * year
         - floor((7 * (year + floor((month + 9) / 12))) / 4)
         + floor((275 * month) / 9)
-        + day + 1721013.5)
+        + day + 1721013.5
+        - 0.5 * sign(100 * year + month - 190002.5) + 0.5)   #Last USNO term: right for 1801-2099
 
     JD  = J_0 + (UT/24)
 
@@ -52,10 +60,11 @@ def UT2hhmmss(UT):
     UT      = Universal Time, Hour decimal
     """
 
-    hours   = floor(UT)
-    minutes = floor((UT - hours) * 60)
-    seconds = round((UT - hours - (minutes/60)) * 3600)
-    
+    total   = round(UT * 3600)              #Round once, to whole seconds, so 60 seconds can't appear
+    hours   = total // 3600
+    minutes = (total % 3600) // 60
+    seconds = total % 60
+
     return hours, minutes, seconds
 
 def jd2Date(JD):
@@ -70,7 +79,14 @@ def jd2Date(JD):
     UT      = Universal Time, Hour decimal
     """
 
-    L = floor(JD) + 68569
+    Z = floor(JD + 0.5)                 #Day number at noon of the calendar day (days start at midnight UT)
+
+    #Recover UT from the fractional part, rounded once to whole seconds
+    hour, min, sec = UT2hhmmss((JD + 0.5 - Z) * 24)
+    if hour == 24:                      #Rounding reached the next midnight
+        Z, hour = Z + 1, 0
+
+    L = Z + 68569
     N = floor(4 * L / 146097)
     L = L - floor((146097 * N + 3) / 4)
     I = floor(4000 * (L + 1) / 1461001)
@@ -80,14 +96,6 @@ def jd2Date(JD):
     L = floor(J / 11)
     J = J + 2 - 12 * L                  #Months
     I = 100 * (N - 49) + I + L          #Years
-
-    #Recover UT from fractional part of JD
-    UT = (JD - floor(JD) - 0.5) * 24
-    if UT < 0:
-        UT += 24
-    
-    #Turn UT into hours, minutes, and seconds
-    hour, min, sec = UT2hhmmss(UT)
 
     return I, J, K, hour, min, sec      #(Return YYYY-MM-DD hh:mm:ss)
 
@@ -103,29 +111,19 @@ def numLinExtOrInterPol(num1: int, num2: int, den1: int, den2: int, denX: int):
     den2 = second denominator
     denX = numX's denominator
     """
-    if den1 == den2 and den1 == denX and den2 == denX:
-        raise ValueError("The denominators cannot be equal.")
-    elif num1 == num2:
-        raise ValueError("The numerators cannot be equal.")
 
-    zz1 = (num1 - num2)
-    zz2 = (den1 - den2)
-    zz3 = (den1 - denX)
+    if den1 == den2:
+        raise ValueError("The two denominators must be different.")
 
-    if denX < den1 and denX > den2:     #Linear interpolation
-        numX = num1 - ((zz1*zz3)/zz2)
-    elif denX < den1 and denX < den2:   #Linear extrapolation (extrapolate to the left)
-        numX = num1 - ((zz1*zz3)/zz2)
-    elif denX > den1 and denX > den2:   #Linear extrapolation (extrapolate to the right)
-        numX = num1 + ((zz1*(-zz3))/zz2)
-    else:
-        return None                     #This should never happen, but just in case
+    #One straight-line formula covers interpolation (denX between den1 and den2)
+    #and extrapolation (denX outside them), whichever point comes first
+    numX = num1 + (num2 - num1) * (denX - den1) / (den2 - den1)
 
     return numX                         #(interpolated or extrapolated numerator)
 
 def denomLinExtOrInterPol(num1: int, num2: int, numX: int, den1: int, den2: int):
     """Figure out if input needs linear interpolation or extrapolation, 
-    then return the unknown numerator.
+    then return the unknown denominator.
     
     Where:
     num1 = first numerator
@@ -135,23 +133,12 @@ def denomLinExtOrInterPol(num1: int, num2: int, numX: int, den1: int, den2: int)
     den2 = second denominator
     denX = denominator to be found
     """
-    if num1 == num2 and num1 == numX and num2 == numX:
-        raise ValueError("The denominators cannot be equal.")
-    elif den1 == den2:
-        raise ValueError("The denominators cannot be equal.")
 
-    zz1 = (den1 - den2)    
-    zz2 = (num1 - numX)
-    zz3 = (num1 - num2) 
-    
-    if numX < num1 and numX > num2:     #Linear interpolation
-        denX = den1 - ((zz1*zz2)/zz3)
-    elif numX < num1 and numX < num2:   #Linear extrapolation (extrapolate to the left)
-        denX = den1 - ((zz1*zz2)/zz3)
-    elif numX > num1 and numX > num2:   #Linear extrapolation (extrapolate to the right)
-        denX = den1 + ((zz1*(-zz2))/zz3)
-    else:
-        return None                     #This should never happen, but just in case
+    if num1 == num2:
+        raise ValueError("The two numerators must be different.")
+
+    #Same straight line, solved for the denominator
+    denX = den1 + (den2 - den1) * (numX - num1) / (num2 - num1)
 
     return denX                         #(interpolated or extrapolated denominator)
 
@@ -187,14 +174,12 @@ def stDev4JD(data):
     """
 
     N       = len(data)
-    if N < 4:
-        N = N - 1
     if N < 2:
         raise ValueError("Need at least 2 data points for sample standard deviation.")
 
     dtMean  = average(data)
     sumDiff = sum((x - dtMean)**2 for x in data)
-    stDv    = (sumDiff/N)**0.5
+    stDv    = (sumDiff/(N - 1))**0.5    #A sample standard deviation divides by N - 1
 
     return stDv #Standard Deviation
 
@@ -209,10 +194,11 @@ def stDevJD2Time(stDv):
     seconds = remaining seconds
     """
 
-    days    = floor(stDv)
-    hours   = floor((stDv - days) * 24)
-    minutes = floor((stDv - days - hours/24) * 24 * 60)
-    seconds = round((stDv - days - hours/24 - minutes/1440) * 86400)
+    total   = round(stDv * 86400)         #Round once, to whole seconds
+    days    = total // 86400
+    hours   = (total % 86400) // 3600
+    minutes = (total % 3600) // 60
+    seconds = total % 60
 
     return days, hours, minutes, seconds
 
