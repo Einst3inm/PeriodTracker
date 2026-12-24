@@ -99,6 +99,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#9E1F42" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6E1732" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -178,6 +179,12 @@ h1,h2,h3,p{margin:0}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%239E1F42'/><path transform='translate(4.55 4.87) scale(.9)' d='M57 92C52 86 50 80 50 74C43 67 32 63 22 67C31 75 42 78 50 74C50 68 50 63 50 59C62 59 71 52 73 41C74 35 75 30 79 25C72 29 67 37 62 43C58 48 52 51 46 50C36 48 30 41 29 33C28.5 28 27 24 24 21C30 19 34 13 42 10C52 6 64 9 67 19C70 28 63 36 53 36C44 36 40 28 45 23C48 20 54 20 56 24' fill='none' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <script>try{var t=localStorage.getItem('cycle-tracker.theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* The How it works button: its name where there's room, a ? on a phone */
+.hb span{display:none}
+@media (min-width:480px){.icon.hb{width:auto;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}.hb svg{display:none}.hb span{display:inline}}
+@media (max-width:345px){.topin{gap:4px}.topin .icon{width:40px;height:40px}}
+</style>
 </head>
 <body>
 
@@ -228,7 +235,7 @@ body.locked{overflow:hidden}
 <header class="top"><div class="topin">
   <div class="brand"><svg class="logo" width="30" height="30" viewBox="4.5 4 92 92" aria-hidden="true"><path d="M57 92C52 86 50 80 50 74C43 67 32 63 22 67C31 75 42 78 50 74C50 68 50 63 50 59C62 59 71 52 73 41C74 35 75 30 79 25C72 29 67 37 62 43C58 48 52 51 46 50C36 48 30 41 29 33C28.5 28 27 24 24 21C30 19 34 13 42 10C52 6 64 9 67 19C70 28 63 36 53 36C44 36 40 28 45 23C48 20 54 20 56 24" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Cycles</div>
   <span id="save" class="save" aria-live="polite"></span>
-  <button id="helpBtn" class="icon" type="button" data-a="how" aria-label="How it works"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.3"/></svg></button>
+  <button id="helpBtn" class="icon hb" type="button" data-a="how" aria-label="How it works"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.3"/></svg><span>How it works</span></button>
   <button id="themeBtn" class="icon" type="button" data-a="theme" aria-label="Switch between light and dark mode"></button>
   <button id="lockBtn" class="icon" type="button" data-a="lock" aria-label="Lock" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   <button id="setBtn" class="icon" type="button" data-a="settings" aria-label="Settings" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
@@ -426,7 +433,7 @@ body.locked{overflow:hidden}
   <p>This site was designed to be free, private, and useful. Your dates, symptoms, and notes are encrypted with your passphrase, and stay on this device. This site loads no outside scripts, fonts, or trackers. Even if you accidentally send someone your exported data, they cannot see it without your passphrase or recovery code. <strong>PLEASE DO NOT SHARE YOUR PASSPHRASE OR RECOVERY CODE!</strong></p>
   <p>This site is for educational purposes only, not medical advice or birth control. This site runs on predictions that were originally coded in <a href="https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py" target="_blank" rel="noopener noreferrer">Python</a> by a concerned brother and a loving boyfriend.</p>
   <p>Cycles is part of a family of 9 apps with simple uses. <button type="button" class="link" data-a="how" data-q="apps">See the others</button></p>
-  <p>Version 4 (Last updated 23rd December, 2026)</p>
+  <p>Version 5 (Last updated 23rd December, 2026)</p>
   <p><button type="button" class="link" data-a="how">Questions? Read How it works</button></p>
 </footer>
 <div id="sheet" class="sheet" hidden></div>
