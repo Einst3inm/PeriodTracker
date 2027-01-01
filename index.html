@@ -433,13 +433,18 @@ body.locked{overflow:hidden}
   <p>This site was designed to be free, private, and useful. Your dates, symptoms, and notes are encrypted with your passphrase, and stay on this device. This site loads no outside scripts, fonts, or trackers. Even if you accidentally send someone your exported data, they cannot see it without your passphrase or recovery code. <strong>PLEASE DO NOT SHARE YOUR PASSPHRASE OR RECOVERY CODE!</strong></p>
   <p>This site is for educational purposes only, not medical advice or birth control. This site runs on predictions that were originally coded in <a href="https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py" target="_blank" rel="noopener noreferrer">Python</a> by a concerned brother and a loving boyfriend.</p>
   <p>Cycles is part of a family of 9 apps with simple uses. <button type="button" class="link" data-a="how" data-q="apps">See the others</button></p>
-  <p>Version 5 (Last updated 23rd December, 2026)</p>
+  <p>Version 6 (Last updated 1st January, 2027)</p>
   <p><button type="button" class="link" data-a="how">Questions? Read How it works</button></p>
 </footer>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" hidden></div>
 
 <style>
+/* Reminders */
+.hsoon{font-size:clamp(23px,6.4vw,32px);line-height:1.15}.hrem{display:block}.tog.tog4{grid-template-columns:repeat(4,minmax(0,1fr))}.tog button:disabled{opacity:.4}
+.lock{padding:12px 14px;border-radius:16px;background:var(--bt)}.lock span{display:block;font-size:13px;font-weight:600;color:var(--mut)}.lock b{display:block;font-size:18px;line-height:1.3;margin-top:2px}.lock p{margin:2px 0 0;font-size:15px}
+.remt{display:flex;align-items:center;gap:12px}.remt .lab{margin-right:auto}.remt input{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);font-weight:700}
+.scp{padding:12px;border-radius:14px;border:1.5px dashed var(--line2);background:var(--bg);font-size:14px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}.faq ol{margin:0 0 12px;padding-left:22px}
 /* Room for the phone's status bar, notch and home bar */
 .top{padding-top:env(safe-area-inset-top)}
 .gate{padding-top:max(6vh,24px,calc(env(safe-area-inset-top) + 12px))}
@@ -589,7 +594,14 @@ async function linkFile() {
 }
 
 // ---------- state ----------
-const S = { vault: null, raw: null, dek: null, days: {}, set: { fertile: true, teen: false, fileAt: null }, view: 'cal', mY: 2026, mM: 0, sel: 0, len: 5, dirty: new Set(), flushing: false, again: false, readonly: false, bad: 0, hsel: null, sheet: null, hiddenAt: 0, code: null, useCode: false, fh: null, filePaused: false, fileT: 0, fileBusy: false, fileAgain: false, M: null, pending: null, bkText: '', bkOut: '', dayFor: null, saveT: 0, noteT: 0 };
+const S = { vault: null, raw: null, dek: null, days: {}, set: { fertile: true, teen: false, fileAt: null, rd: 7, rt: '09:00', rp: true, ask: true, sc: false }, view: 'cal', mY: 2026, mM: 0, sel: 0, len: 5, dirty: new Set(), flushing: false, again: false, readonly: false, bad: 0, hsel: null, sheet: null, hiddenAt: 0, code: null, useCode: false, fh: null, filePaused: false, fileT: 0, fileBusy: false, fileAgain: false, M: null, pending: null, bkText: '', bkOut: '', dayFor: null, saveT: 0, noteT: 0 };
+const RD = [1, 3, 5, 7]; // how many days before the guess a reminder can come
+function cleanSet(q) { // keep only settings that make sense
+  const o = { fertile: q.fertile !== false, teen: !!q.teen, fileAt: q.fileAt || null, rd: RD.includes(q.rd) ? q.rd : 7, rt: /^([01]\d|2[0-3]):[0-5]\d$/.test(q.rt) ? q.rt : '09:00', rp: q.rp !== false, ask: q.ask !== false, sc: !!q.sc };
+  if (q.rem && Number.isInteger(q.rem.next) && Number.isFinite(q.rem.at)) o.rem = { next: q.rem.next, at: q.rem.at };
+  if (Number.isInteger(q.rno)) o.rno = q.rno;
+  return o;
+}
 const isEmpty = (e) => !e.f && !e.s.length && !e.n && !e.stop;
 function cleanDays(d) {
   const out = {};
@@ -670,7 +682,8 @@ const HOW = [
   ['safe', 'Safe days', () => `<p>No day is completely safe. Pregnancy is most likely from sex in the 5 days before ovulation and on the day itself: sperm can live for up to 5 or 6 days, an egg for only 12 to 24 hours. Ovulation moves from cycle to cycle, so dates alone can’t pin it down.</p><p><b>Cycles can’t tell you safe days.</b> It only knows your period dates, and the Mayo Clinic warns that period apps can’t be relied on for birth control.</p><p><b>Fertility awareness</b> (natural family planning) tracks daily signs instead: your temperature before you get up, which rises about 0.5°C (0.9°F) after ovulation; cervical mucus, which gets clearer, wetter and stretchy around ovulation; and past cycle lengths. Using all three, the symptothermal method, works best. On fertile days, people avoid vaginal sex or use condoms.</p><p>Used correctly every day, it’s 91 to 99% effective; in everyday use, about 76%, so roughly 1 in 4 people get pregnant within a year. It takes 2 to 3 cycles to learn, and the NHS advises learning it from a trained practitioner. It’s not a good fit if your cycles are irregular, you recently had a baby or stopped hormonal birth control, you’re breastfeeding, your periods only recently started, you’re nearing menopause, or you have a condition that affects ovulation, such as PCOS. It doesn’t protect against STIs.</p><p>After unprotected sex on a fertile day, ask a pharmacist or doctor about emergency contraception.</p><p class="src">Sources: ${SRC.nhs}, ${SRC.mayo}, ${SRC.cdc}, ${SRC.pp}, ${SRC.msd}</p>`],
   ['pregnant', 'A late period or pregnancy', () => `<p>Stress, illness, travel and changes in routine can all delay a period. If you could be pregnant, take a test; if your cycle has changed, talk to a doctor.</p><p>Early signs of pregnancy include:</p><ul><li>A missed period, usually the first sign</li><li>Nausea</li><li>Certain smells making you feel sick</li><li>Tender breasts</li><li>More trips to the bathroom</li><li>Fatigue</li><li>Bloating</li><li>Mood swings, with higher highs and lower lows</li><li>A positive pregnancy test</li></ul><p>Apart from the test, each sign can have other causes, such as a period about to start. Most home tests work from the first day of a missed period, or at least 21 days after unprotected sex if you’re not sure when it’s due. If it’s negative and your period still doesn’t come, test again a few days later, then see a doctor if it’s still negative.</p><p><b>See a doctor promptly</b> if you might be pregnant and have bleeding, or pain in your stomach or pelvis.</p>`],
   ['checks', 'The checks in History', () => `<p>History compares your cycles with notes from ${REPO}. They’re prompts, not a diagnosis:</p><ul><li>Cycles usually last 21 to 35 days for adults and 21 to 45 for teens. Pick yours in Settings.</li><li>Cycle lengths that swing by more than 7 days count as irregular.</li><li>A period of 8 days or more is a reason to see a doctor.</li></ul>`],
-  ['privacy', 'Privacy and your passphrase', () => `<p>Your entries stay on this device, encrypted with AES-256. There’s no account or server, and nothing is sent anywhere.</p><p>A random key encrypts your entries, and your passphrase or recovery code unlocks it. Nobody else can open them, not even Cycles’ maker. Cycles locks itself after 10 minutes in the background, wiping the key from memory.</p><p><b>Forgot your passphrase?</b> Tap “Forgot it? Use your recovery code” on the lock screen. <b>Lost both?</b> Then your entries stay locked for good. “Lost the code too? Start over” deletes them so you can begin again. Then open a data file with the passphrase or code it was saved with, or add the period starts you remember.</p>`],
+  ['remind', 'Reminders', () => `<p>From 7 days before your next guess, Cycles says so at the top, with the dates it might start between. That works on every device.</p><p><b>To be reminded with Cycles closed,</b> tap Remind me. On an iPhone, a shortcut adds it to Apple’s Reminders app; you set that up once. On other devices, a calendar file does the same job.</p><p>It says only “Check Cycles”, so your lock screen gives nothing away. Open Cycles and the top shows when your period might start. You can choose the day, the time, and whether the reminder shows the dates.</p><p><b>When your period ends,</b> tap It stopped, and Cycles asks if you want a reminder before the next one. If you don’t tap it, Cycles asks at the top the next time you open it.</p>`],
+  ['privacy', 'Privacy and your passphrase', () => `<p>Your entries stay on this device, encrypted with AES-256. There’s no account or server, and nothing is sent anywhere. The one exception is a reminder, if you choose to set one: its words go to your phone’s own Reminders or calendar app, outside the encryption.</p><p>A random key encrypts your entries, and your passphrase or recovery code unlocks it. Nobody else can open them, not even Cycles’ maker. Cycles locks itself after 10 minutes in the background, wiping the key from memory.</p><p><b>Forgot your passphrase?</b> Tap “Forgot it? Use your recovery code” on the lock screen. <b>Lost both?</b> Then your entries stay locked for good. “Lost the code too? Start over” deletes them so you can begin again. Then open a data file with the passphrase or code it was saved with, or add the period starts you remember.</p>`],
   ['backup', 'Data files and devices', () => `<p>Your entries are only in this browser. Each browser keeps its own, so Chrome and Safari don’t share them, and neither do the website and a downloaded copy. Clearing the browser or closing a private window deletes them. Safari also clears what a website saved after 7 days of use without opening it, but not for an app on your home screen.</p><p><b>So keep a data file.</b> In Settings, under Data file, Download data file (JSON) saves an encrypted copy to your phone or computer. In Chrome or Edge on a computer, Keep a data file on this device updates one every time you log something. Cycles reminds you after 14 days without one.</p><p><b>Devices don’t sync.</b> To switch devices, open your data file on the new one.</p>`],
   ['phone', 'Installing it on a phone or computer', () => `<p>Installed, Cycles gets its own icon, opens full screen and works offline.</p><p><b>iPhone or iPad:</b> open ${ext(APP_URL, 'the Cycles website')} in Safari. Tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.</p><p><b>Android:</b> open the website in Chrome and tap Install app when it’s offered, or tap ⋮, then Add to home screen, then Install.</p><p><b>Computer:</b> in Chrome or Edge, use Install app in Settings or the install icon in the address bar.</p><p>Always open Cycles from its icon. On an iPhone the installed app has its own storage, so if you logged entries in Safari, save a data file there first and open it in the app.</p>`],
   ['updates', 'Sharing and updates', () => `<p><b>To share Cycles,</b> send ${ext(APP_URL, 'the website link')} (best on phones) or ${ext(DL_URL, 'the download link')} (for computers). Each person makes their own passphrase, and their entries stay on their device. Never send a data file with your passphrase.</p><p><b>Updates</b> reach the website and the installed app by themselves when they open with internet, and your entries stay. A downloaded copy doesn’t update: download it again from the same link. Chrome and Edge find your entries in the new copy by themselves; in other browsers, move them with a data file.</p>`],
@@ -836,6 +849,58 @@ function installHint() {
   return `Install Cycles as an app: it gets its own icon, opens full screen and works offline. ${S.installEvt ? '<button type="button" class="link" data-a="install">Install app</button>' : '<button type="button" class="link" data-a="how" data-q="phone">How to add it</button>'} · <button type="button" class="link" data-a="hideinstall">Not now</button>`;
 }
 
+// ---------- reminders ----------
+// A web page can't set an alarm or a reminder by itself, so an iPhone shortcut does it. This opens the shortcut and hands it the text.
+const goTo = (u) => { if (window.__noNav) window.__noNav.push(u); else location.href = u; };
+const runSC = (name, o) => goTo(`shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(JSON.stringify(o).replace(/\u00a0/g, ' '))}`);
+const isoLocal = (ms) => { const d = new Date(ms), p = (v) => String(v).padStart(2, '0'), z = -d.getTimezoneOffset(), a = Math.abs(z); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00${z < 0 ? '-' : '+'}${p(Math.floor(a / 60))}:${p(a % 60)}`; };
+const SCN = 'Cycles Reminder';
+const SCP = `Make a shortcut called “${SCN}” that adds a reminder. Its input is text containing JSON with three values: minutes (a number), title (text) and notes (text). Get the dictionary from the shortcut input. Use Adjust Date to add minutes, in minutes, to the Current Date. Then use Add New Reminder once: the reminder is title, the alert is at the adjusted date and its time, and the notes are notes. Use the values from the dictionary, and don’t ask me anything.`;
+const minsTo = (ms) => Math.max(1, Math.ceil((ms - Date.now()) / 6e4)); // a plain number: Shortcuts can misread a date and fall back to noon
+const dayOf = (ms) => { const d = new Date(ms); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); };
+const remTitle = (d) => (d === 1 ? 'Your period might start tomorrow' : `You are about ${d} days from starting your period`);
+const remNote = (M, on) => (M.next - M.pm <= on ? `Your period might start any day now, up to ${md(M.next + M.pm)}.` : `Your period might start between ${md(M.next - M.pm)} and ${md(M.next + M.pm)}.`); // on: the day it's read
+const remAt = (M, d) => { const x = dt(M.next - d), [h, m] = S.set.rt.split(':').map(Number); return new Date(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate(), h, m).getTime(); };
+const remDays = (M) => { const ok = RD.filter((d) => remAt(M, d) > Date.now() + 6e4); return ok.includes(S.set.rd) ? S.set.rd : ok[ok.length - 1] || 0; }; // the choice, or the longest notice still possible
+const canRemind = (M) => !!(M && M.last && !M.late && remDays(M));
+const remSet = (M) => !!(S.set.rem && S.set.rem.next === M.next && S.set.rem.at > Date.now());
+const remText = (M, d) => (S.set.rp ? { title: 'Check Cycles', notes: '' } : { title: remTitle(d), notes: remNote(M, M.next - d) });
+const clockT = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function keepRem(M, d) { S.set.rem = { next: M.next, at: remAt(M, d) }; delete S.set.rno; saveSettings(); }
+function remindHTML(M) {
+  const k = (t) => `<b>${t}</b>`, ios = isIOS();
+  if (!canRemind(M)) return `<p>${M && M.last ? M.late ? 'Your period is late, so there’s nothing to count down to. Once you log it, you can set a reminder for the next one.' : 'Your next period is too close for a reminder. Once you log it, you can set one for the period after.' : 'Log a period first. Then Cycles can guess the next one and remind you before it.'}</p>`;
+  const d = remDays(M), at = remAt(M, d), x = remText(M, d), ics = `<button type="button"${ios ? '' : ' class="primary"'} data-a="ics">${ios ? 'Use a calendar file instead' : 'Download a calendar file'}</button>`;
+  return `<section style="border:0;padding-top:4px"><div class="lock"><span>Reminder, ${wmd(dayOf(at))} at ${clockT(at)}</span><b>${esc(x.title)}</b>${x.notes ? `<p>${esc(x.notes)}</p>` : ''}</div>
+  <p class="lab" style="margin:12px 0 8px">Days before the guess, ${wmd(M.next)}</p><div class="tog tog4">${RD.map((n) => `<button type="button" data-a="remd" data-v="${n}" aria-pressed="${n === d}"${remAt(M, n) > Date.now() + 6e4 ? '' : ' disabled'}>${n}</button>`).join('')}</div>
+  <div class="remt"><label class="lab" for="remt">Time</label><input id="remt" type="time" value="${S.set.rt}"></div>
+  <label class="check"><input type="checkbox" id="remp"${S.set.rp ? '' : ' checked'}> Show the dates in the reminder</label><p class="mut small">${S.set.rp ? 'It only says “Check Cycles”. Open Cycles and the top shows when your period might start.' : 'Anyone who sees your lock screen can read this.'}</p>
+  ${ios && !S.set.sc ? '' : `<div class="row">${ios ? '<button type="button" class="primary" data-a="addrem">Add to Reminders</button>' : ''}${ics}</div>`}</section>
+  ${ios ? `<section><h3>${S.set.sc ? 'The shortcut' : 'Set it up once'}</h3><p>Cycles can’t send notifications, so a shortcut adds the reminder to Apple’s Reminders app. It shows up even with Cycles closed.</p>
+  <p class="lab" style="margin:12px 0 6px">1. Copy this description</p><p class="scp" id="scp">${SCP}</p><div class="row"><button type="button"${S.set.sc ? '' : ' class="primary"'} data-a="buildsc">Copy and open Shortcuts</button><button type="button" data-a="copysc">Copy only</button></div>
+  <p class="lab" style="margin:14px 0 6px">2. Paste it into Shortcuts</p><p>Paste it where Shortcuts asks what you want your shortcut to do, then send it. Check that it’s named exactly ${k(SCN)}.</p>
+  <p class="lab" style="margin:14px 0 6px">3. Test it</p><p>This adds a reminder for two minutes from now. Tap ${k('Allow')} if your iPhone asks.</p><div class="row"><button type="button" data-a="testrem">Send a test</button><button type="button"${S.set.sc ? '' : ' class="primary"'} data-a="remon">${S.set.sc ? 'Turn off' : 'It works. Turn it on'}</button></div>
+  <div class="faq" style="margin-top:14px"><details><summary>Or build it by hand</summary><p>Use this if your iPhone has no box for a description. That box needs iOS 27 and Apple Intelligence.</p><ol><li>In Shortcuts, tap ${k('+')} and name it ${k(SCN)}, exactly.</li><li>Add ${k('Get Dictionary from Input')}, using Shortcut Input.</li><li>Add ${k('Get Dictionary Value')} three times, each from that Dictionary: ${k('minutes')}, ${k('title')} and ${k('notes')}.</li><li>Add ${k('Adjust Date')}: add the minutes value, in ${k('minutes')}, to ${k('Current Date')}.</li><li>Add ${k('Add New Reminder')}. Make the reminder the title value. Change No Alert to ${k('Alert')}, at the ${k('Adjusted Date')}. Tap its arrow and put the notes value in Notes.</li></ol></details>
+  <details><summary>If the test goes wrong</summary><ul><li>${k('It comes at the wrong time:')} open the shortcut and check that Adjust Date adds the minutes value, in minutes, to Current Date, and that the alert uses the Adjusted Date.</li><li>${k('It’s in Reminders but doesn’t pop up:')} in Settings, Apps, Reminders, turn on notifications.</li><li>${k('Nothing happens:')} check the name. It has to be exactly ${SCN}.</li></ul></details></div>
+  ${S.set.sc ? '' : `<div class="row">${ics}</div>`}</section>` : ''}
+  <section><p class="mut small">A reminder leaves Cycles and isn’t encrypted. It can show on your lock screen, and ${ios ? 'Reminders' : 'your calendar'} may copy it to your other devices. That’s why it says only “Check Cycles”, unless you choose otherwise.</p><p class="mut small">It’s for one period at a time. When each period ends, Cycles asks if you want one for the next.</p></section>`;
+}
+function icsText(M, d) { // one calendar event with an alert, in the phone's own time
+  const at = remAt(M, d), x = remText(M, d), f = (ms) => isoLocal(ms).slice(0, 19).replace(/[-:]/g, ''), e = (t) => t.replace(/\u00a0/g, ' ').replace(/([\\;,])/g, '\\$1');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cycles//EN', 'BEGIN:VEVENT', 'UID:cycles-reminder@einst3inm.github.io', 'DTSTAMP:' + new Date().toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z', 'DTSTART:' + f(at), 'DTEND:' + f(at + 15 * 6e4), 'SUMMARY:' + e(x.title)].concat(x.notes ? ['DESCRIPTION:' + e(x.notes)] : [], ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(x.title), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', '']).join('\r\n');
+}
+// After a period ends, offer a reminder before the next. Tapping "It stopped" asks right away; otherwise a line at the top does, for 10 days.
+const canAsk = (M) => !!(M && !S.readonly && S.set.ask && !M.active && canRemind(M) && !remSet(M) && S.set.rno !== M.next && (S.set.rem || M.t - M.last.end <= 10));
+function askHTML(M) {
+  const d = remDays(M), at = remAt(M, d);
+  return `<p style="font-size:17px">Your next one is guessed for <b>${wmd(M.next)}</b>. Want a reminder ${d === 1 ? 'the day before' : d + ' days before'}?</p><div class="lock"><span>Reminder, ${wmd(dayOf(at))} at ${clockT(at)}</span><b>${esc(remText(M, d).title)}</b></div>
+  <div class="row"><button type="button" class="primary" data-a="${isIOS() && S.set.sc ? 'addrem' : 'remind'}">Remind me</button><button type="button" data-a="remno">Not now</button></div>
+  <p><button type="button" class="link" data-a="remind">Change the day, time or words</button><br><button type="button" class="link" data-a="remnever">Don’t ask again</button></p>`;
+}
+function remBanner(M) {
+  return canAsk(M) ? `Want a reminder before your next period, around ${md(M.next)}? <button type="button" class="link" data-a="${isIOS() && S.set.sc ? 'addrem' : 'remind'}">Remind me</button> · <button type="button" class="link" data-a="remno">Not now</button>` : '';
+}
+
 // ---------- rendering ----------
 function ringSVG(M) {
   const L = M.last, cx = 60, cy = 60, r = 46;
@@ -875,8 +940,11 @@ function renderHero(M) {
   } else {
     const d = M.next - t;
     const when = d > 1 ? `in ${d} days` : d === 1 ? 'tomorrow' : d === 0 ? 'due today' : `due ${md(M.next)}`;
-    h = `<p class="hl">Next period</p><p class="ht">${d < 0 ? 'Due now' : wmd(M.next)}</p><p class="hs">${when} · likely ${rng(M.next - M.pm, M.next + M.pm)}</p>${M.rough ? '<p class="hn">Rough guess until 4 periods are logged.</p>' : ''}`;
+    const soon = d >= 1 && d <= 7; // the week before, in plain words
+    if (soon) h = `<p class="hl">Next period</p><p class="ht hsoon">${remTitle(d)}</p><p class="hs">${remNote(M, t)}</p><p class="hn">Most likely ${wmd(M.next)}.${M.rough ? ' It’s a rough guess until 4 periods are logged.' : ''}</p>`;
+    else h = `<p class="hl">Next period</p><p class="ht">${d < 0 ? 'Due now' : wmd(M.next)}</p><p class="hs">${when} · likely ${rng(M.next - M.pm, M.next + M.pm)}</p>${M.rough ? '<p class="hn">Rough guess until 4 periods are logged.</p>' : ''}`;
     const C = cyclePhases(M), k = C && t < C.N ? (C.segs.find((g) => t >= g.a && t <= g.b) || {}).k : null;
+    h += `<button type="button" class="link hrem" data-a="remind">${remSet(M) ? `Reminder: ${md(dayOf(S.set.rem.at))}` : 'Remind me'}</button>`;
     const now = { f: 'You’re in your follicular phase (guess).', o: 'Today is your ovulation guess.', l: 'You’re in your luteal phase (guess).' }[k];
     if (now) h += `<p class="hn">${now}</p><button type="button" class="link" data-a="tophase">See your phases</button>`;
   }
@@ -888,6 +956,7 @@ function renderBanner() {
   if (store.mode === 'memory') b.push('This browser view can’t store anything, so save a data file before you close the page. ' + keep);
   else if (S.fh && S.filePaused) b.push(`Saving to your data file, ${esc(S.fh.name)}, is paused. <button type="button" class="link" data-a="resumefile">Allow saving</button>`);
   else if (!S.fh && Object.keys(S.days).length && (!S.set.fileAt || Date.now() - S.set.fileAt > 14 * DAY)) b.push('Your entries are only in this browser. Save a data file now and then, in case the browser is cleared. ' + keep);
+  const rb = remBanner(S.M); if (rb) b.push(rb);
   const ih = installHint(); if (ih) b.push(ih);
   if (S.readonly) b.push(`${S.bad ? 'Some saved entries couldn’t be opened' : 'Couldn’t confirm your latest saved entries'}, so editing is paused to protect them. <button type="button" class="link" data-a="reload">Try again</button>`);
   $('#banner').innerHTML = b.map((x) => `<p>${x}</p>`).join('');
@@ -1186,7 +1255,7 @@ async function doSetup(p1, p2) {
   if (!chk.sure) return msg('Couldn’t reach your storage. Try again.');
   const raw = rand(32), code = newCode(), vault = await makeVault(p1, code, raw);
   try { await sPut('vault', vault); } catch (e) { return msg('Couldn’t save in this browser. Its storage may be full or blocked.'); }
-  S.vault = vault; await setKey(raw); S.days = {}; S.set = { fertile: true, teen: false }; S.code = code;
+  S.vault = vault; await setKey(raw); S.days = {}; S.set = cleanSet({}); S.code = code;
   gCode();
 }
 async function doUnlock(secret) {
@@ -1219,7 +1288,7 @@ async function loadData(quiet) {
   }
   if (!S.dek) return;
   S.days = cleanDays(out);
-  S.set = { fertile: set.fertile !== false, teen: !!set.teen, fileAt: set.fileAt || null };
+  S.set = cleanSet(set);
   S.readonly = !r.sure || bad > 0; S.bad = bad;
   if (quiet) { render(); return; }
   enter();
@@ -1237,7 +1306,7 @@ async function lock() {
   if (S.dirty.size) { clearTimeout(S.saveT); try { await flush(); } catch (e) { /* keep going */ } }
   if (S.fileT) { clearTimeout(S.fileT); S.fileT = 0; await writeFile(false); }
   if (S.raw) S.raw.fill(0);
-  S.raw = null; S.dek = null; S.days = {}; S.set = { fertile: true, teen: false, fileAt: null }; S.M = null; S.pending = null; S.readonly = false;
+  S.raw = null; S.dek = null; S.days = {}; S.set = cleanSet({}); S.M = null; S.pending = null; S.readonly = false;
   S.sheet = null; renderSheet();
   for (const id of ['#hero', '#grid', '#day', '#stats', '#more', '#phase', '#v-hist', '#banner']) $(id).innerHTML = ''; $('#phase').hidden = true;
   $('#lockBtn').hidden = true; $('#setBtn').hidden = true; setSave('');
@@ -1260,7 +1329,7 @@ async function boot() {
 
 // ---------- settings, data file, restore, delete ----------
 const privacyText = () => store.mode === 'local'
-  ? 'Your entries are encrypted with your passphrase and stay on this device. Nothing is sent anywhere.'
+  ? 'Your entries are encrypted with your passphrase and stay on this device. Nothing is sent anywhere, unless you set a reminder yourself.'
   : 'This browser view can’t store anything, so entries last only until you close the page. Save a data file to keep them.';
 const ago = (ms) => { const x = new Date(ms), d = todayN() - Math.round(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
 function fileSec() {
@@ -1277,12 +1346,15 @@ function sheetHTML() {
   const head = (t, back) => `<div class="shead">${back ? `<button class="icon" type="button" data-a="sheet" data-s="settings" aria-label="Back to settings">${ICON.back}</button>` : ''}<h2 id="st">${t}</h2><button class="icon" type="button" data-a="close" aria-label="Close">${ICON.x}</button></div>`;
   const pw = (id, label, ac) => `<label for="${id}">${label}</label><input id="${id}" type="password" autocomplete="${ac}" required>`;
   if (s === 'how') return head('How it works') + howHTML(S.M);
+  if (s === 'remind') return head('Remind me') + remindHTML(S.M);
+  if (s === 'ask') return head('Your period has ended') + askHTML(S.M);
   if (s === 'settings') return head('Settings') + `
   <section><h3>Appearance</h3><div class="tog tog3">${[['device', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button type="button" data-a="themepref" data-v="${v}" aria-pressed="${themePref() === v}">${l}</button>`).join('')}</div></section>
   ${installSec()}
   <section><h3>Privacy</h3><p class="mut">${privacyText()}</p><div class="row"><button type="button" data-a="lock">Lock now</button><button type="button" data-a="sheet" data-s="changepass">Change passphrase</button><button type="button" data-a="sheet" data-s="newcode">New recovery code</button></div></section>
   <section><h3>Guesses</h3><label class="check"><input type="checkbox" id="optF"${S.set.fertile ? ' checked' : ''}> Show phase, ovulation and fertile-day guesses</label>
   <p class="lab" style="margin:8px 0">Typical cycle length, for the checks in History</p><div class="tog"><button type="button" data-a="teen" data-v="0" aria-pressed="${!S.set.teen}">Adult: 21–35 days</button><button type="button" data-a="teen" data-v="1" aria-pressed="${S.set.teen}">Teen: 21–45 days</button></div></section>
+  <section><h3>Reminder</h3><p class="mut">${S.M && remSet(S.M) ? `You set one for ${wmd(dayOf(S.set.rem.at))}.` : 'Get a reminder a few days before your period might start.'}</p><div class="row"><button type="button" data-a="remind">${S.M && remSet(S.M) ? 'Change it' : 'Set a reminder'}</button></div><label class="check"><input type="checkbox" id="optR"${S.set.ask ? ' checked' : ''}> Ask me when a period ends</label></section>
   ${fileSec()}
   <section><h3>Delete</h3><p class="mut">This deletes every entry, setting and your passphrase ${where()}.</p><div class="row"><button type="button" class="danger" data-a="sheet" data-s="delete">Delete everything</button></div></section>`;
   if (s === 'changepass') return head('Change passphrase', true) + `<form id="fChange" class="gform" novalidate>${pw('cp0', 'Current passphrase', 'current-password')}${pw('cp1', 'New passphrase (8+ characters)', 'new-password')}${pw('cp2', 'New passphrase again', 'new-password')}<button class="primary" type="submit">Change passphrase</button><p class="msg" id="smsg" role="alert"></p><p class="mut small">Data files saved earlier still open with the old passphrase.</p></form>`;
@@ -1384,7 +1456,7 @@ async function readBackup(txt, secret, say) {
     }
   } catch (e) { say('This data file is damaged and can’t be opened.'); return null; }
   busy(false);
-  return { bk, raw, viaCode, days: cleanDays(daysMap), set: { fertile: set.fertile !== false, teen: !!set.teen, fileAt: set.fileAt || null } };
+  return { bk, raw, viaCode, days: cleanDays(daysMap), set: cleanSet(set) };
 }
 async function writeAll(bk) {
   const cur = await sList();
@@ -1418,7 +1490,7 @@ async function doDelete() {
   try { const cur = await sList(); for (const id in cur.docs) await sDel(id); await sDel('vault'); } catch (e) { return smsg('Couldn’t delete everything. Try again.'); }
   clearTimeout(S.fileT); S.fileT = 0;
   if (S.raw) S.raw.fill(0);
-  S.raw = null; S.dek = null; S.vault = null; S.days = {}; S.set = { fertile: true, teen: false, fileAt: null }; S.dirty.clear(); S.M = null; S.sheet = null; renderSheet();
+  S.raw = null; S.dek = null; S.vault = null; S.days = {}; S.set = cleanSet({}); S.dirty.clear(); S.M = null; S.sheet = null; renderSheet();
   S.fh = null; S.filePaused = false; kvDel('file');
   for (const id of ['#hero', '#grid', '#day', '#stats', '#more', '#phase', '#v-hist', '#banner']) $(id).innerHTML = ''; $('#phase').hidden = true;
   $('#lockBtn').hidden = true; $('#setBtn').hidden = true; setSave('');
@@ -1432,7 +1504,7 @@ const ACT = {
   today: () => { const t = todayN(); S.sel = t; S.mY = dt(t).getUTCFullYear(); S.mM = dt(t).getUTCMonth(); render(); },
   view: (b) => { S.view = b.dataset.v; render(); $('#tab-' + S.view).focus(); },
   flow: (b) => setFlow(S.sel, +b.dataset.f),
-  heroflow: (b) => setFlow(todayN(), +b.dataset.f, true),
+  heroflow: (b) => { setFlow(todayN(), +b.dataset.f, true); if (b.dataset.f === '0' && canAsk(S.M)) openSheet('ask'); },
   sym: (b) => { const k = n2k(S.sel), id = b.dataset.s; mutate([k], () => { const e = entry(k); e.s = e.s.includes(id) ? e.s.filter((x) => x !== id) : e.s.concat(id); }); },
   quick: () => quickPeriod(S.sel),
   len: (b) => { S.len = clamp(S.len + +b.dataset.d, 1, 12); renderDay(S.M); },
@@ -1469,6 +1541,14 @@ const ACT = {
   theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
   themepref: (b) => { setTheme(b.dataset.v); renderSheet(); },
   how: (b) => openHow(b && b.dataset.q),
+  remind: () => openSheet('remind'), remno: () => { S.set.rno = S.M.next; saveSettings(); if (S.sheet) openSheet(null); renderBanner(); }, remnever: () => { S.set.ask = false; saveSettings(); openSheet(null); renderBanner(); toast('OK. You can still set one in Settings.'); },
+  remd: (b) => { S.set.rd = +b.dataset.v; saveSettings(); renderSheet(); const n = $(`[data-a=remd][data-v="${S.set.rd}"]`); if (n) n.focus(); },
+  addrem: () => { const M = S.M, d = remDays(M), x = remText(M, d); keepRem(M, d); openSheet(null); render(); toast(`Sending it to Reminders for ${md(M.next - d)}.`); runSC(SCN, { minutes: minsTo(remAt(M, d)), title: x.title, notes: x.notes }); },
+  ics: () => { const M = S.M, d = remDays(M); downloadText('cycles-reminder.ics', icsText(M, d), 'text/calendar'); keepRem(M, d); openSheet(null); render(); toast('Calendar file downloaded. Open it to add the reminder.'); },
+  testrem: () => runSC(SCN, { minutes: 2, title: 'Test from Cycles', notes: 'You can delete this.' }),
+  remon: () => { S.set.sc = !S.set.sc; saveSettings(); renderSheet(); toast(S.set.sc ? 'On. Now tap Add to Reminders.' : 'Turned off.'); },
+  copysc: async () => { if (await copyText(SCP)) { toast('Description copied.'); return true; } const q = document.createRange(), g = getSelection(); q.selectNodeContents($('#scp')); g.removeAllRanges(); g.addRange(q); toast('Copying didn’t work here. The text is selected, so copy it by hand.'); return false; },
+  buildsc: async () => { if (await ACT.copysc()) goTo('shortcuts://create-shortcut'); },
   tophase: () => { if (S.view !== 'cal') { S.view = 'cal'; render(); } const el = $('#phase'); if (!el.hidden) { el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); } },
   install: async () => { const ev = S.installEvt; if (!ev) return; S.installEvt = null; try { ev.prompt(); await ev.userChoice; } catch (e) { /* the browser declined */ } if (S.dek) renderBanner(); if (S.sheet === 'settings') renderSheet(); },
   hideinstall: () => { try { localStorage.setItem(INSTALL_KEY, 'no'); } catch (e) { S.noInstallHint = true; } renderBanner(); }
@@ -1490,6 +1570,9 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'note') onNote
 document.addEventListener('change', (ev) => {
   const t = ev.target;
   if (t.id === 'ack') $('#go').disabled = !t.checked;
+  else if (t.id === 'optR') { S.set.ask = t.checked; saveSettings(); renderBanner(); }
+  else if (t.id === 'remp') { S.set.rp = !t.checked; saveSettings(); renderSheet(); $('#remp').focus(); }
+  else if (t.id === 'remt') { if (t.value) { S.set.rt = t.value; saveSettings(); renderSheet(); $('#remt').focus(); } }
   else if (t.id === 'optF') { S.set.fertile = t.checked; saveSettings(); render(); }
   else if (t.id === 'bkfile' || t.id === 'ofile') {
     const f = t.files && t.files[0];
